@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>The Gallery — STEAZYFLOW / Drop 001</title>
+<meta name="description" content="Every SteazyFlow piece currently on the floor. Hoodies, jackets, shorts and shirts — each one cut once, in one size, never re-run." />
+<meta name="theme-color" content="#08080A" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2308080A'/%3E%3Cpath d='M16 14H58L48 28H6Z' fill='%23B9A6FF'/%3E%3Cpath d='M12 31H52L44 43H4Z' fill='%237C5CFF'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/steazy.css" />
+</head>
+
+<body>
+
+<div class="glow" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="bg bg--fixed" aria-hidden="true">
+  <div class="bg__liquid bg__liquid--soft"></div>
+  <div class="bg__vig"></div>
+</div>
+
+<!-- ============================ NAV ============================ -->
+<nav class="nav">
+  <a class="nav__brand" href="index.html" aria-label="SteazyFlow home">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset=".48" stop-color="#B9A6FF"/>
+          <stop offset="1" stop-color="#4C36B8"/>
+        </linearGradient>
+      </defs>
+      <path d="M16 10 H58 L48 24 H6 Z"  fill="url(#mg)"/>
+      <path d="M12 27 H52 L44 39 H4 Z"  fill="url(#mg)" opacity=".72"/>
+      <path d="M20 42 H48 L40 54 H12 Z" fill="url(#mg)" opacity=".44"/>
+    </svg>
+    <span class="nav__name">SteazyFlow</span>
+  </a>
+
+  <div class="nav__links">
+    <a class="nav__link" href="shop.html" aria-current="page">Newest Drop</a>
+    <a class="nav__link" href="shop.html?cat=hoodies">Hoodies</a>
+    <a class="nav__link" href="shop.html?cat=jackets">Jackets</a>
+    <a class="nav__link" href="shop.html?cat=shorts">Shorts</a>
+    <a class="nav__link" href="shop.html?cat=shirts">Shirts</a>
+    <a class="nav__link" href="index.html#manifesto">Codex</a>
+  </div>
+
+  <button class="pill" type="button" data-open-bag data-bagpill>
+    <span class="dot" aria-hidden="true"></span>
+    <span>Bag <span data-bagcount>0</span></span>
+  </button>
+
+  <button class="burger" type="button" data-burger aria-expanded="false" aria-label="Menu">
+    <i></i><i></i>
+  </button>
+</nav>
+
+<div class="nav__sheet" data-sheet>
+  <a href="shop.html">All Pieces</a>
+  <a href="shop.html?cat=hoodies">Hoodies</a>
+  <a href="shop.html?cat=jackets">Jackets</a>
+  <a href="shop.html?cat=shorts">Shorts</a>
+  <a href="shop.html?cat=shirts">Shirts</a>
+  <a href="index.html#manifesto">The Codex</a>
+  <a href="legal.html">Shipping &amp; Returns</a>
+</div>
+
+<main>
+  <!-- ========================= GALLERY HEAD ========================= -->
+  <header class="wrap" style="padding-top:clamp(38px,7vh,80px)">
+    <div class="eyebrow" data-rise>
+      <span>Drop 001</span>
+      <span class="hr" aria-hidden="true"></span>
+      <b data-remain>— pieces remain</b>
+      <span class="hr" aria-hidden="true"></span>
+      <span>Next release <span data-countdown>--:--:--</span></span>
+    </div>
+
+    <h1 data-rise style="--d:.1s;margin:clamp(14px,3vh,26px) 0 0;
+        font-size:clamp(36px,8.4vw,120px);line-height:.92;letter-spacing:-.045em;
+        font-variation-settings:'wght' 700">
+      The Gallery
+    </h1>
+
+    <p data-rise style="--d:.2s;max-width:52ch;margin:clamp(14px,2.4vh,22px) 0 0;
+       font-size:clamp(13.5px,1.15vw,16px);line-height:1.58;color:var(--smoke);
+       font-variation-settings:'wght' 330">
+      Twelve garments exist this season. Each is cut once, in <em style="color:var(--chrome);
+      font-style:normal;font-variation-settings:'wght' 560">one size only</em> — the size it was
+      cut in. When a piece is claimed it leaves the floor permanently.
+    </p>
+  </header>
+
+  <!-- =========================== FILTERS =========================== -->
+  <section class="wrap" style="padding-top:clamp(30px,6vh,60px)">
+    <div class="filters" data-filters role="group" aria-label="Filter by category"></div>
+    <div class="gallery" data-grid></div>
+  </section>
+
+  <!-- ========================== REASSURANCE ======================== -->
+  <section class="sect wrap">
+    <div class="sect-head" data-in>
+      <span class="idx">003 —</span>
+      <h2>How a 1-of-1 works</h2>
+      <span class="hr" aria-hidden="true"></span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+                gap:clamp(18px,3vw,40px)">
+      <div data-in>
+        <div class="mono acc" style="margin-bottom:10px">01 — One size</div>
+        <p style="margin:0;font-size:14px;line-height:1.62;color:var(--smoke);
+                  font-variation-settings:'wght' 330">
+          Each garment is cut in a single size and never graded into a size run.
+          The size shown on the piece is the only size it will ever exist in.
+        </p>
+      </div>
+      <div data-in style="--d:.08s">
+        <div class="mono acc" style="margin-bottom:10px">02 — Ten minute hold</div>
+        <p style="margin:0;font-size:14px;line-height:1.62;color:var(--smoke);
+                  font-variation-settings:'wght' 330">
+          Adding a piece to your bag holds it for ten minutes so nobody can take it
+          mid-checkout. After that it returns to the floor automatically.
+        </p>
+      </div>
+      <div data-in style="--d:.16s">
+        <div class="mono acc" style="margin-bottom:10px">03 — Numbered</div>
+        <p style="margin:0;font-size:14px;line-height:1.62;color:var(--smoke);
+                  font-variation-settings:'wght' 330">
+          Every piece carries its code stamped at the inner yoke and ships with a
+          signed card recording the cut date and the cutter.
+        </p>
+      </div>
+      <div data-in style="--d:.24s">
+        <div class="mono acc" style="margin-bottom:10px">04 — Original</div>
+        <p style="margin:0;font-size:14px;line-height:1.62;color:var(--smoke);
+                  font-variation-settings:'wght' 330">
+          Designed and manufactured in-house. No licensed marks, no sampled prints,
+          no reproductions of anyone else's work. <a href="legal.html#ip"
+          style="color:var(--accent)">Read the IP statement</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot__top">
+    <div class="foot__brand">
+      <svg class="mark" viewBox="0 0 64 64" style="width:32px;height:32px" aria-hidden="true">
+        <path d="M16 10 H58 L48 24 H6 Z"  fill="url(#mg)"/>
+        <path d="M12 27 H52 L44 39 H4 Z"  fill="url(#mg)" opacity=".72"/>
+        <path d="M20 42 H48 L40 54 H12 Z" fill="url(#mg)" opacity=".44"/>
+      </svg>
+      <p>SteazyFlow is an independent label producing original, legally manufactured
+         garments in runs of exactly one.</p>
+    </div>
+    <div class="foot__col">
+      <h4>Shop</h4>
+      <a href="shop.html">All Pieces</a>
+      <a href="shop.html?cat=hoodies">Hoodies</a>
+      <a href="shop.html?cat=jackets">Jackets</a>
+      <a href="shop.html?cat=shorts">Shorts</a>
+      <a href="shop.html?cat=shirts">Shirts</a>
+    </div>
+    <div class="foot__col">
+      <h4>Info</h4>
+      <a href="legal.html#shipping">Shipping</a>
+      <a href="legal.html#returns">Returns</a>
+      <a href="legal.html#sizing">Sizing</a>
+      <a href="legal.html#care">Garment Care</a>
+      <a href="legal.html#auth">Authenticity</a>
+    </div>
+    <div class="foot__col">
+      <h4>Legal</h4>
+      <a href="legal.html#terms">Terms</a>
+      <a href="legal.html#privacy">Privacy</a>
+      <a href="legal.html#ip">IP &amp; Originality</a>
+      <a href="mailto:studio@steazyflow.com">Contact</a>
+    </div>
+  </div>
+  <div class="foot__bot">
+    <span>© <span data-year>2026</span> SteazyFlow</span>
+    <span>All designs original</span>
+    <span class="sp">Cut once — never re-run</span>
+  </div>
+</footer>
+
+<script src="assets/catalog.js"></script>
+<script src="assets/steazy.js"></script>
+<script src="assets/store.js"></script>
+<script>
+/* ---------------- gallery composition + filtering ---------------- */
+(function () {
+  "use strict";
+  var CAT = window.SF_CATALOG, CATS = window.SF_CATS;
+  var grid = document.querySelector("[data-grid]");
+  var fhost = document.querySelector("[data-filters]");
+
+  /* deep-linkable category: shop.html?cat=hoodies */
+  var params = new URLSearchParams(location.search);
+  var active = params.get("cat") || "all";
+  if (active !== "all" && !CATS.some(function (c) { return c.id === active; })) active = "all";
+
+  /* --- filter chips with live counts --- */
+  function chips() {
+    var all = [{ id: "all", name: "Everything" }].concat(CATS);
+    fhost.innerHTML = all.map(function (c) {
+      /* count what the filter will actually render, claimed pieces included —
+         availability is communicated separately by "N pieces remain" above */
+      var n = c.id === "all"
+        ? CAT.length
+        : CAT.filter(function (p) { return p.cat === c.id; }).length;
+      return '<button class="chip" type="button" data-cat="' + c.id + '" ' +
+             'aria-pressed="' + (c.id === active) + '">' + c.name +
+             '<span class="chip__n">' + n + '</span></button>';
+    }).join("");
+  }
+
+  /* --- render the asymmetric gallery ---
+     The span rhythm deliberately breaks the grid every few pieces so the page
+     reads like a lookbook spread rather than a product table. */
+  var RHYTHM = ["wide", "mid", "mid", "tall", "tall", "wide", "mid", "mid", "tall", "tall", "wide", "mid"];
+
+  function render() {
+    var list = CAT.filter(function (p) { return active === "all" || p.cat === active; });
+
+    if (!list.length) {
+      grid.innerHTML = '<p class="empty">Nothing left in this category — everything was claimed.</p>';
+      return;
+    }
+    grid.innerHTML = list.map(function (p, i) {
+      return SF.cardHTML(p, { span: RHYTHM[i % RHYTHM.length] });
+    }).join("");
+
+    SF.hydrate(grid);
+    if (window.SFStore) window.SFStore.render();
+  }
+
+  function remaining() {
+    var el = document.querySelector("[data-remain]");
+    if (!el) return;
+    var n = CAT.filter(function (p) { return !p.sold; }).length;
+    el.textContent = n + (n === 1 ? " piece remains" : " pieces remain");
+  }
+
+  fhost.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-cat]");
+    if (!btn) return;
+    active = btn.getAttribute("data-cat");
+    SF.qsa("[data-cat]", fhost).forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
+    /* keep the URL shareable without a reload */
+    var u = active === "all" ? location.pathname : location.pathname + "?cat=" + active;
+    history.replaceState(null, "", u);
+    render();
+  });
+
+  chips();
+  render();
+  remaining();
+
+  var y = document.querySelector("[data-year]");
+  if (y) y.textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>

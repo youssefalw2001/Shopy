@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>STEAZYFLOW — 1-of-1 Designer Streetwear / Season 01</title>
+<meta name="description" content="SteazyFlow. Designer hoodies, jackets, shorts and shirts. Every piece cut once, numbered once, never re-run. Season 01 live now." />
+<meta name="theme-color" content="#08080A" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="STEAZYFLOW — 1-of-1 Designer Streetwear" />
+<meta property="og:description" content="Cut once. Numbered once. Never re-run. Season 01 live now." />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2308080A'/%3E%3Cpath d='M16 14H58L48 28H6Z' fill='%23B9A6FF'/%3E%3Cpath d='M12 31H52L44 43H4Z' fill='%237C5CFF'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/steazy.css" />
+</head>
+
+<body>
+
+<div class="glow" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ============================ NAV ============================ -->
+<nav class="nav">
+  <a class="nav__brand" href="index.html" aria-label="SteazyFlow home">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset=".48" stop-color="#B9A6FF"/>
+          <stop offset="1" stop-color="#4C36B8"/>
+        </linearGradient>
+      </defs>
+      <path d="M16 10 H58 L48 24 H6 Z"  fill="url(#mg)"/>
+      <path d="M12 27 H52 L44 39 H4 Z"  fill="url(#mg)" opacity=".72"/>
+      <path d="M20 42 H48 L40 54 H12 Z" fill="url(#mg)" opacity=".44"/>
+    </svg>
+    <span class="nav__name">SteazyFlow</span>
+  </a>
+
+  <div class="nav__links">
+    <a class="nav__link" href="shop.html">Newest Drop</a>
+    <a class="nav__link" href="shop.html?cat=hoodies">Hoodies</a>
+    <a class="nav__link" href="shop.html?cat=jackets">Jackets</a>
+    <a class="nav__link" href="shop.html?cat=shorts">Shorts</a>
+    <a class="nav__link" href="shop.html?cat=shirts">Shirts</a>
+    <a class="nav__link" href="#manifesto">Codex</a>
+  </div>
+
+  <button class="pill" type="button" data-open-bag data-bagpill>
+    <span class="dot" aria-hidden="true"></span>
+    <span>Bag <span data-bagcount>0</span></span>
+  </button>
+
+  <button class="burger" type="button" data-burger aria-expanded="false" aria-label="Menu">
+    <i></i><i></i>
+  </button>
+</nav>
+
+<div class="nav__sheet" data-sheet>
+  <a href="shop.html">Newest Drop</a>
+  <a href="shop.html?cat=hoodies">Hoodies</a>
+  <a href="shop.html?cat=jackets">Jackets</a>
+  <a href="shop.html?cat=shorts">Shorts</a>
+  <a href="shop.html?cat=shirts">Shirts</a>
+  <a href="#manifesto">The Codex</a>
+  <a href="legal.html">Shipping &amp; Returns</a>
+</div>
+
+<main>
+  <!-- ============================ HERO ============================ -->
+  <section class="stage">
+
+    <div class="bg" aria-hidden="true">
+      <video class="bg__video" data-bgv autoplay muted loop playsinline preload="metadata"
+             poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='9'%3E%3Crect width='16' height='9' fill='%230A0A0C'/%3E%3C/svg%3E">
+        <!-- Sources are injected from SF_CONFIG.heroVideo so an unconfigured
+             site makes zero requests and logs zero 404s. See README. -->
+      </video>
+      <div class="bg__liquid"></div>
+      <div class="bg__sheen"></div>
+      <div class="bg__grid"></div>
+      <div class="bg__vig"></div>
+    </div>
+
+    <div class="rail-l" aria-hidden="true"><span class="rail__text">Est. 2026 — Limited runs</span></div>
+    <div class="rail-r" aria-hidden="true"><span class="rail__text">Scroll — Season 01</span></div>
+
+    <div class="hero">
+      <div class="eyebrow" data-rise style="--d:.18s">
+        <span>Season 01</span>
+        <span class="hr" aria-hidden="true"></span>
+        <b>1 of 1 — Originals</b>
+        <span class="hr" aria-hidden="true"></span>
+        <span>Ldn / Tky / Nyc</span>
+      </div>
+
+      <div class="wm-wrap">
+        <h1 class="sr">SteazyFlow</h1>
+        <svg class="wordmark" viewBox="0 0 1000 170" role="img" aria-label="SteazyFlow">
+          <defs>
+            <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="0.35" spreadMethod="reflect">
+              <stop offset="0"    stop-color="#9E9EAC"/>
+              <stop offset="0.22" stop-color="#FFFFFF"/>
+              <stop offset="0.42" stop-color="#C9BAFF"/>
+              <stop offset="0.58" stop-color="#FFFFFF"/>
+              <stop offset="0.78" stop-color="#9B80FF"/>
+              <stop offset="1"    stop-color="#8E8E9C"/>
+              <animateTransform attributeName="gradientTransform" type="translate"
+                                values="-0.7 0; 0.7 0; -0.7 0" dur="9s" repeatCount="indefinite"/>
+            </linearGradient>
+            <linearGradient id="halo" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#7C5CFF"/>
+              <stop offset="1" stop-color="#B9A6FF"/>
+            </linearGradient>
+          </defs>
+          <text class="wordmark__shadow" x="500" y="130" text-anchor="middle" fill="url(#halo)">STEAZYFLOW</text>
+          <text x="500" y="130" text-anchor="middle" fill="url(#chrome)">STEAZYFLOW</text>
+        </svg>
+      </div>
+
+      <div class="sub" data-rise style="--d:.5s">
+        <p class="sub__copy">
+          A digital gallery for <em>singular garments</em>. Every hoodie, jacket, short and shirt
+          is cut once, numbered once, and never re-run. Built for the 4am rooms —
+          <em>flow, speed, and nothing you'll see twice.</em>
+        </p>
+        <div class="sub__stats">
+          <div class="stat"><div class="stat__n">01<span>/</span>1</div><div class="stat__l">Per Piece</div></div>
+          <div class="stat"><div class="stat__n" data-live-count>12</div><div class="stat__l">Pieces Cut</div></div>
+          <div class="stat"><div class="stat__n">100<span>%</span></div><div class="stat__l">Original</div></div>
+        </div>
+      </div>
+
+      <div class="cta-row" data-rise style="--d:.66s">
+        <a class="glitch" href="shop.html">
+          <span class="glitch__label" data-text="The Newest Drop">The Newest Drop</span>
+          <span class="glitch__arrow" aria-hidden="true"></span>
+        </a>
+        <a class="ghost" href="#manifesto">Enter the archive</a>
+        <div class="clock">
+          <span>Next release</span>
+          <span class="clock__t" data-countdown>--:--:--</span>
+        </div>
+      </div>
+    </div>
+
+    <a class="scroll-cue" href="#drop" aria-label="Scroll to Drop 001">
+      <span>Drop 001</span>
+      <i aria-hidden="true"></i>
+    </a>
+  </section>
+
+  <!-- ========================= THE DROP RAIL ========================= -->
+  <section class="drop drop--section" id="drop" aria-label="Drop 001">
+    <div class="drop__head">
+      <span>Drop 001 — <em>Live</em></span>
+      <span class="hr" aria-hidden="true"></span>
+      <span>Drag / scrub to reveal</span>
+    </div>
+    <div class="rail" data-hero-rail role="list"></div>
+  </section>
+
+  <!-- ============================ TICKER ============================ -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__run"><span>
+      <span>Cut once</span><i class="tk"></i><span>Numbered once</span><i class="tk"></i><span>Never re-run</span><i class="tk"></i>
+      <span>Free shipping over $400</span><i class="tk"></i><span>Season 01 live now</span><i class="tk"></i>
+      <span>Cut once</span><i class="tk"></i><span>Numbered once</span><i class="tk"></i><span>Never re-run</span><i class="tk"></i>
+      <span>Free shipping over $400</span><i class="tk"></i><span>Season 01 live now</span><i class="tk"></i>
+    </span></div>
+    <div class="ticker__run"><span>
+      <span>Cut once</span><i class="tk"></i><span>Numbered once</span><i class="tk"></i><span>Never re-run</span><i class="tk"></i>
+      <span>Free shipping over $400</span><i class="tk"></i><span>Season 01 live now</span><i class="tk"></i>
+      <span>Cut once</span><i class="tk"></i><span>Numbered once</span><i class="tk"></i><span>Never re-run</span><i class="tk"></i>
+      <span>Free shipping over $400</span><i class="tk"></i><span>Season 01 live now</span><i class="tk"></i>
+    </span></div>
+  </div>
+
+  <!-- ========================== CATEGORIES ========================== -->
+  <section class="cats" data-cats aria-label="Categories"></section>
+
+  <!-- ======================= FEATURED GALLERY ======================= -->
+  <section class="sect wrap">
+    <div class="sect-head" data-in>
+      <span class="idx">002 —</span>
+      <h2>On the floor</h2>
+      <span class="hr" aria-hidden="true"></span>
+      <a class="ghost" href="shop.html">All pieces</a>
+    </div>
+    <div class="gallery" data-feature></div>
+  </section>
+
+  <!-- ========================= THE CODEX =========================== -->
+  <section class="manifesto" id="manifesto">
+    <div class="mono dimmer" style="margin-bottom:clamp(28px,6vh,60px)">The Codex — 001</div>
+    <p class="line" data-wght>Light becomes</p>
+    <p class="line is-accent" data-wght>heavy as you</p>
+    <p class="line" data-wght>fall through it.</p>
+    <div class="manifesto__foot">
+      <span>One garment, one owner</span>
+      <span>No restocks, ever</span>
+      <span>Original design — legally produced</span>
+    </div>
+  </section>
+
+  <!-- ========================= NEWSLETTER ========================== -->
+  <section class="signup">
+    <div data-in>
+      <h2>Get the drop first.</h2>
+      <p>Twelve pieces per season. They go in minutes. The list gets a 30-minute head start
+         and nothing else — no noise, no resends.</p>
+    </div>
+    <form class="signup__form" data-signup data-in style="--d:.1s">
+      <label class="sr" for="nl">Email address</label>
+      <input id="nl" type="email" placeholder="you@domain.com" required />
+      <button class="glitch" type="submit">
+        <span class="glitch__label" data-text="Join">Join</span>
+        <span class="glitch__arrow" aria-hidden="true"></span>
+      </button>
+    </form>
+  </section>
+</main>
+
+<!-- ============================ FOOTER ============================ -->
+<footer class="foot">
+  <div class="foot__top">
+    <div class="foot__brand">
+      <svg class="mark" viewBox="0 0 64 64" style="width:32px;height:32px" aria-hidden="true">
+        <path d="M16 10 H58 L48 24 H6 Z"  fill="url(#mg)"/>
+        <path d="M12 27 H52 L44 39 H4 Z"  fill="url(#mg)" opacity=".72"/>
+        <path d="M20 42 H48 L40 54 H12 Z" fill="url(#mg)" opacity=".44"/>
+      </svg>
+      <p>SteazyFlow is an independent label producing original, legally manufactured
+         garments in runs of exactly one. Nothing is licensed, sampled or reproduced.</p>
+    </div>
+
+    <div class="foot__col">
+      <h4>Shop</h4>
+      <a href="shop.html">All Pieces</a>
+      <a href="shop.html?cat=hoodies">Hoodies</a>
+      <a href="shop.html?cat=jackets">Jackets</a>
+      <a href="shop.html?cat=shorts">Shorts</a>
+      <a href="shop.html?cat=shirts">Shirts</a>
+    </div>
+
+    <div class="foot__col">
+      <h4>Info</h4>
+      <a href="legal.html#shipping">Shipping</a>
+      <a href="legal.html#returns">Returns</a>
+      <a href="legal.html#sizing">Sizing</a>
+      <a href="legal.html#care">Garment Care</a>
+      <a href="legal.html#auth">Authenticity</a>
+    </div>
+
+    <div class="foot__col">
+      <h4>Legal</h4>
+      <a href="legal.html#terms">Terms</a>
+      <a href="legal.html#privacy">Privacy</a>
+      <a href="legal.html#ip">IP &amp; Originality</a>
+      <a href="mailto:studio@steazyflow.com">Contact</a>
+    </div>
+  </div>
+
+  <div class="foot__bot">
+    <span>© <span data-year>2026</span> SteazyFlow</span>
+    <span>All designs original</span>
+    <span class="sp">Cut once — never re-run</span>
+  </div>
+</footer>
+
+<script src="assets/catalog.js"></script>
+<script src="assets/steazy.js"></script>
+<script src="assets/store.js"></script>
+<script>
+/* ---------------- landing page composition ---------------- */
+(function () {
+  "use strict";
+  var CAT = window.SF_CATALOG, CATS = window.SF_CATS;
+
+  /* --- hero rail: first five live pieces --- */
+  var live = CAT.filter(function (p) { return !p.sold; });
+  var rail = document.querySelector("[data-hero-rail]");
+  if (rail) {
+    rail.innerHTML = live.slice(0, 5).map(function (p, i) {
+      return SF.cardHTML(p, { live: i === 0 });
+    }).join("");
+  }
+
+  /* --- live piece count --- */
+  var lc = document.querySelector("[data-live-count]");
+  if (lc) lc.textContent = live.length;
+
+  /* --- category split panels --- */
+  var cats = document.querySelector("[data-cats]");
+  if (cats) {
+    cats.innerHTML = CATS.map(function (c, i) {
+      var n = CAT.filter(function (p) { return p.cat === c.id && !p.sold; }).length;
+      return '' +
+        '<a class="cat" href="shop.html?cat=' + c.id + '" data-in ' +
+           'style="--cg:' + c.cg + ';--d:' + (i * 0.06).toFixed(2) + 's">' +
+          '<div class="cat__cut cut cut--' + c.cut + '"></div>' +
+          '<h3>' + c.name + '</h3>' +
+          '<p>' + n + (n === 1 ? ' piece live' : ' pieces live') + '</p>' +
+        '</a>';
+    }).join("");
+  }
+
+  /* --- featured gallery: broken rhythm, not a uniform grid --- */
+  var feat = document.querySelector("[data-feature]");
+  if (feat) {
+    var spans = ["wide", "mid", "mid", "tall", "tall", "wide"];
+    feat.innerHTML = CAT.slice(0, 6).map(function (p, i) {
+      return SF.cardHTML(p, { span: spans[i] });
+    }).join("");
+  }
+
+  /* --- year --- */
+  var y = document.querySelector("[data-year]");
+  if (y) y.textContent = new Date().getFullYear();
+
+  SF.hydrate(document);
+  if (window.SFStore) window.SFStore.render();
+})();
+</script>
+</body>
+</html>

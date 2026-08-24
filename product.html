@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Piece — STEAZYFLOW</title>
+<meta name="description" content="A single SteazyFlow garment. Cut once, in one size, never re-run." />
+<meta name="theme-color" content="#08080A" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2308080A'/%3E%3Cpath d='M16 14H58L48 28H6Z' fill='%23B9A6FF'/%3E%3Cpath d='M12 31H52L44 43H4Z' fill='%237C5CFF'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/steazy.css" />
+</head>
+
+<body>
+
+<div class="glow" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="bg bg--fixed" aria-hidden="true">
+  <div class="bg__liquid bg__liquid--soft"></div>
+  <div class="bg__vig"></div>
+</div>
+
+<!-- ============================ NAV ============================ -->
+<nav class="nav">
+  <a class="nav__brand" href="index.html" aria-label="SteazyFlow home">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset=".48" stop-color="#B9A6FF"/>
+          <stop offset="1" stop-color="#4C36B8"/>
+        </linearGradient>
+      </defs>
+      <path d="M16 10 H58 L48 24 H6 Z"  fill="url(#mg)"/>
+      <path d="M12 27 H52 L44 39 H4 Z"  fill="url(#mg)" opacity=".72"/>
+      <path d="M20 42 H48 L40 54 H12 Z" fill="url(#mg)" opacity=".44"/>
+    </svg>
+    <span class="nav__name">SteazyFlow</span>
+  </a>
+
+  <div class="nav__links">
+    <a class="nav__link" href="shop.html">Newest Drop</a>
+    <a class="nav__link" href="shop.html?cat=hoodies">Hoodies</a>
+    <a class="nav__link" href="shop.html?cat=jackets">Jackets</a>
+    <a class="nav__link" href="shop.html?cat=shorts">Shorts</a>
+    <a class="nav__link" href="shop.html?cat=shirts">Shirts</a>
+  </div>
+
+  <button class="pill" type="button" data-open-bag data-bagpill>
+    <span class="dot" aria-hidden="true"></span>
+    <span>Bag <span data-bagcount>0</span></span>
+  </button>
+
+  <button class="burger" type="button" data-burger aria-expanded="false" aria-label="Menu">
+    <i></i><i></i>
+  </button>
+</nav>
+
+<div class="nav__sheet" data-sheet>
+  <a href="shop.html">All Pieces</a>
+  <a href="shop.html?cat=hoodies">Hoodies</a>
+  <a href="shop.html?cat=jackets">Jackets</a>
+  <a href="shop.html?cat=shorts">Shorts</a>
+  <a href="shop.html?cat=shirts">Shirts</a>
+  <a href="legal.html">Shipping &amp; Returns</a>
+</div>
+
+<main data-exhibit-host>
+  <!-- injected: the exhibit -->
+</main>
+
+<!-- sticky mobile buy bar -->
+<div class="buybar" data-buybar hidden></div>
+
+<footer class="foot">
+  <div class="foot__top">
+    <div class="foot__brand">
+      <svg class="mark" viewBox="0 0 64 64" style="width:32px;height:32px" aria-hidden="true">
+        <path d="M16 10 H58 L48 24 H6 Z"  fill="url(#mg)"/>
+        <path d="M12 27 H52 L44 39 H4 Z"  fill="url(#mg)" opacity=".72"/>
+        <path d="M20 42 H48 L40 54 H12 Z" fill="url(#mg)" opacity=".44"/>
+      </svg>
+      <p>SteazyFlow is an independent label producing original, legally manufactured
+         garments in runs of exactly one.</p>
+    </div>
+    <div class="foot__col">
+      <h4>Shop</h4>
+      <a href="shop.html">All Pieces</a>
+      <a href="shop.html?cat=hoodies">Hoodies</a>
+      <a href="shop.html?cat=jackets">Jackets</a>
+      <a href="shop.html?cat=shorts">Shorts</a>
+      <a href="shop.html?cat=shirts">Shirts</a>
+    </div>
+    <div class="foot__col">
+      <h4>Info</h4>
+      <a href="legal.html#shipping">Shipping</a>
+      <a href="legal.html#returns">Returns</a>
+      <a href="legal.html#sizing">Sizing</a>
+      <a href="legal.html#care">Garment Care</a>
+      <a href="legal.html#auth">Authenticity</a>
+    </div>
+    <div class="foot__col">
+      <h4>Legal</h4>
+      <a href="legal.html#terms">Terms</a>
+      <a href="legal.html#privacy">Privacy</a>
+      <a href="legal.html#ip">IP &amp; Originality</a>
+      <a href="mailto:studio@steazyflow.com">Contact</a>
+    </div>
+  </div>
+  <div class="foot__bot">
+    <span>© <span data-year>2026</span> SteazyFlow</span>
+    <span>All designs original</span>
+    <span class="sp">Cut once — never re-run</span>
+  </div>
+</footer>
+
+<script src="assets/catalog.js"></script>
+<script src="assets/steazy.js"></script>
+<script src="assets/store.js"></script>
+<script>
+/* ============================================================================
+   PRODUCT EXHIBIT — data-driven from ?id=
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var CAT  = window.SF_CATALOG;
+  var host = document.querySelector("[data-exhibit-host]");
+  var id   = new URLSearchParams(location.search).get("id");
+  var p    = SF.byId(id) || null;
+
+  /* ---------------- not found ---------------- */
+  if (!p) {
+    host.innerHTML = '' +
+      '<section class="wrap" style="padding:clamp(70px,18vh,180px) var(--pad);display:grid;' +
+      'gap:24px;justify-items:start">' +
+        '<div class="mono acc">404 — No such piece</div>' +
+        '<h1 style="margin:0;font-size:clamp(30px,7vw,84px);letter-spacing:-.045em;' +
+        'line-height:.95;font-variation-settings:\'wght\' 680">This one never existed.</h1>' +
+        '<p style="margin:0;max-width:46ch;font-size:15px;line-height:1.6;color:var(--smoke)">' +
+        'Either it was claimed and retired, or the link is wrong. The floor is through here.</p>' +
+        '<a class="glitch" href="shop.html">' +
+          '<span class="glitch__label" data-text="Enter the gallery">Enter the gallery</span>' +
+          '<span class="glitch__arrow" aria-hidden="true"></span>' +
+        '</a>' +
+      '</section>';
+    return;
+  }
+
+  /* ---------------- head ---------------- */
+  document.title = p.name + " — " + p.code + " / STEAZYFLOW";
+  var md = document.querySelector('meta[name="description"]');
+  if (md) md.setAttribute("content", p.name + " — " + p.code + ". " +
+    p.desc.replace(/<[^>]+>/g, "").slice(0, 150));
+
+  /* ---------------- turntable faces ----------------
+     A garment is a thin object, so the volume is a thin box: the silhouette on
+     the front, mirrored on the back, and two narrow fabric edges. Rotating an
+     8-sided drum read as the inside of a dark room instead of a garment. */
+  var FACES = 4, STEP = 90;
+
+  /* The box only *has* front / back / two edges, and a dead-on 90 degree edge
+     is a useless view for a shopper. So the lookbook snaps to raked
+     three-quarter angles instead — the way a real lookbook shoots a garment. */
+  var VIEWS = [0, 58, 180, 302];
+  var VIEW_LABELS = ["Front", "Three-quarter", "Back", "Three-quarter reverse"];
+
+  function faces() {
+    return '' +
+      '<div class="turn__face turn__face--front" style="--sh:0">' +
+        '<div class="cut cut--' + p.cut + '"></div></div>' +
+      '<div class="turn__face turn__face--back" style="--sh:.62">' +
+        '<div class="cut cut--' + p.cut + '"></div></div>' +
+      '<div class="turn__face turn__face--side turn__face--right" style="--sh:.42">' +
+        '<div class="turn__edge"></div></div>' +
+      '<div class="turn__face turn__face--side turn__face--left" style="--sh:.5">' +
+        '<div class="turn__edge"></div></div>';
+  }
+
+  /* ---------------- spec rows ---------------- */
+  var SPEC_LABELS = {
+    fabric: "Fabric", weight: "Weight", origin: "Made",
+    finish: "Finish", fit: "Fit", care: "Care"
+  };
+  function specRows() {
+    return Object.keys(SPEC_LABELS).filter(function (k) { return p.specs && p.specs[k]; })
+      .map(function (k) {
+        return '<div class="spec__row">' +
+                 '<div class="spec__k">' + SPEC_LABELS[k] + '</div>' +
+                 '<div class="spec__v">' + SF.esc(p.specs[k]) + '</div>' +
+               '</div>';
+      }).join("");
+  }
+
+  /* ---------------- sizes: one size, dramatised ---------------- */
+  function sizes() {
+    return ["XS", "S", "M", "L", "XL"].map(function (s) {
+      var real = s === p.size;
+      return '<button class="size" type="button" aria-pressed="' + real + '"' +
+             (real ? "" : " disabled") + '>' + s + '</button>';
+    }).join("");
+  }
+
+  /* ---------------- compose ---------------- */
+  var soldOut = p.sold;
+
+  host.innerHTML = '' +
+    '<section class="exhibit">' +
+
+      '<nav class="crumbs" aria-label="Breadcrumb">' +
+        '<a href="shop.html">Gallery</a><span aria-hidden="true">/</span>' +
+        '<a href="shop.html?cat=' + SF.esc(p.cat) + '">' + SF.esc(p.cat) + '</a>' +
+        '<span aria-hidden="true">/</span>' +
+        '<span aria-current="page">' + SF.esc(p.code) + '</span>' +
+      '</nav>' +
+
+      /* ---------- left: the plinth ---------- */
+      '<div data-rise>' +
+        '<div class="plinth" data-plinth style="--g1:' + SF.esc(p.g1) + '">' +
+          '<div class="plinth__deg" data-deg>000°</div>' +
+          '<div class="plinth__scene" data-scene tabindex="0" role="img" ' +
+               'aria-label="' + SF.esc(p.name) + ' — drag or use arrow keys to rotate">' +
+            '<div class="turn" data-turn>' + faces() + '</div>' +
+            '<div class="turn__floor" aria-hidden="true"></div>' +
+          '</div>' +
+          '<div class="plinth__hint" aria-hidden="true">' +
+            '<i></i><span>Drag to rotate</span><i></i>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="lookbook" data-lookbook role="group" aria-label="Views">' +
+          VIEWS.map(function (angle, i) {
+            /* each thumb previews its own angle: squashed toward the edge,
+               mirrored past 90 degrees, and falling off in light toward the back */
+            var d = angle > 180 ? 360 - angle : angle;
+            var away = d / 180;
+            var squash = (1 - Math.abs(Math.sin(angle * Math.PI / 180)) * 0.42).toFixed(3);
+            /* past 180 the garment has turned the other way, so the silhouette
+               mirrors — otherwise the two three-quarter thumbs render identically */
+            var mirror = angle >= 180 ? -1 : 1;
+            var bright = (1 - away * 0.34).toFixed(3);
+            return '<button class="look" type="button" data-view="' + angle + '" ' +
+                   'aria-pressed="' + (i === 0) + '" ' +
+                   'aria-label="' + VIEW_LABELS[i] + ' view" ' +
+                   'style="--g1:' + SF.esc(p.g1) + ';filter:brightness(' + bright + ')">' +
+                   '<div class="cut cut--' + p.cut + '" style="transform:translateX(-50%) ' +
+                   'scaleX(' + (squash * mirror).toFixed(3) + ')"></div></button>';
+          }).join("") +
+        '</div>' +
+      '</div>' +
+
+      /* ---------- right: the placard ---------- */
+      '<div class="info">' +
+        '<div class="info__code" data-rise style="--d:.06s">' +
+          '<span>' + SF.esc(p.code) + '</span>' +
+          '<span class="hr" aria-hidden="true"></span>' +
+          '<em>' + SF.esc(p.lead) + '</em>' +
+        '</div>' +
+
+        '<h1 class="info__title" data-rise style="--d:.12s">' + SF.esc(p.name) + '</h1>' +
+
+        '<div class="info__price" data-rise style="--d:.18s">' +
+          '<b>' + (soldOut ? "Claimed" : SF.money(p.price)) + '</b>' +
+          '<span class="mono dimmer">Includes signed authenticity card</span>' +
+        '</div>' +
+
+        '<p class="info__desc" data-rise style="--d:.24s">' + p.desc + '</p>' +
+
+        /* ---- scarcity ---- */
+        '<div class="scarce" data-rise style="--d:.3s">' +
+          '<div class="scarce__row">' +
+            '<span class="scarce__l">Quantity — one exists</span>' +
+            (soldOut
+              ? '<span class="mono" style="color:var(--sold)">1/1 — Gone</span>'
+              : '<span class="qtoggle">' +
+                  '<button type="button" data-qminus="' + SF.esc(p.id) + '" aria-label="Release piece">–</button>' +
+                  '<output data-qout="' + SF.esc(p.id) + '">Qty <b>0</b>/1</output>' +
+                  '<button type="button" data-qplus="' + SF.esc(p.id) + '" aria-label="Hold piece">+</button>' +
+                '</span>') +
+          '</div>' +
+
+          '<div class="scarce__row">' +
+            '<span class="scarce__l">Size — cut once, in ' + SF.esc(p.size) + '</span>' +
+            '<span class="mono dimmer">Not graded</span>' +
+          '</div>' +
+          '<div class="sizes">' + sizes() + '</div>' +
+
+          '<button class="glitch glitch--solid glitch--block' + (soldOut ? " is-off" : "") + '" ' +
+                  'type="button" data-add-main="' + SF.esc(p.id) + '">' +
+            '<span class="glitch__label" data-text="Claim this piece">Claim this piece</span>' +
+            '<span class="glitch__arrow" aria-hidden="true"></span>' +
+          '</button>' +
+
+          '<p class="mono-sm dimmer" style="margin:0;text-align:center">' +
+            (soldOut
+              ? 'This piece left the floor permanently'
+              : 'Held for ' + (SF.CFG.reserveMinutes || 10) + ' minutes once in your bag') +
+          '</p>' +
+        '</div>' +
+
+        /* ---- spec placard ---- */
+        '<div class="spec" data-in>' + specRows() + '</div>' +
+
+        /* ---- accordion ---- */
+        '<div data-in>' +
+          '<div class="acc-item">' +
+            '<button class="acc-btn" type="button" aria-expanded="false">' +
+              '<span>Shipping &amp; returns</span><i aria-hidden="true"></i></button>' +
+            '<div class="acc-panel"><p>Tracked and insured worldwide. Complimentary over ' +
+              SF.money(SF.CFG.freeShipOver || 400) + ', otherwise ' + SF.money(SF.CFG.shipFlat || 18) +
+              ' standard or ' + SF.money(SF.CFG.shipExpress || 42) + ' express. ' +
+              'Fourteen days to return an unworn piece with its authenticity card intact — ' +
+              'because it is a 1-of-1, returns are refunded rather than exchanged. ' +
+              '<a href="legal.html#returns" style="color:var(--accent)">Full policy</a>.</p></div>' +
+          '</div>' +
+          '<div class="acc-item">' +
+            '<button class="acc-btn" type="button" aria-expanded="false">' +
+              '<span>Garment care</span><i aria-hidden="true"></i></button>' +
+            '<div class="acc-panel"><p>' + SF.esc((p.specs && p.specs.care) || "") + '</p></div>' +
+          '</div>' +
+          '<div class="acc-item">' +
+            '<button class="acc-btn" type="button" aria-expanded="false">' +
+              '<span>Authenticity &amp; originality</span><i aria-hidden="true"></i></button>' +
+            '<div class="acc-panel"><p>Code ' + SF.esc(p.code) + ' is stamped at the inner yoke and ' +
+              'recorded against the signed card shipped with the garment. Designed and ' +
+              'manufactured in-house from original patterns — no licensed marks, no sampled ' +
+              'artwork, no reproductions. <a href="legal.html#ip" style="color:var(--accent)">' +
+              'IP statement</a>.</p></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</section>' +
+
+    /* ---------- related ---------- */
+    '<section class="related">' +
+      '<div class="drop__head">' +
+        '<span>Also on the floor</span>' +
+        '<span class="hr" aria-hidden="true"></span>' +
+        '<span>Drag / scrub to reveal</span>' +
+      '</div>' +
+      '<div class="rail" data-related role="list"></div>' +
+    '</section>';
+
+  /* ---------------- related pieces ---------------- */
+  var rel = document.querySelector("[data-related]");
+  if (rel) {
+    var pool = CAT.filter(function (x) { return x.id !== p.id && !x.sold; });
+    /* same category first, then the rest */
+    pool.sort(function (a, b) {
+      return (a.cat === p.cat ? -1 : 0) - (b.cat === p.cat ? -1 : 0);
+    });
+    rel.innerHTML = pool.slice(0, 6).map(function (x) { return SF.cardHTML(x); }).join("");
+  }
+
+  /* ---------------- mobile buy bar ---------------- */
+  var bar = document.querySelector("[data-buybar]");
+  if (bar) {
+    bar.hidden = false;
+    document.body.classList.add("has-buybar");
+    bar.innerHTML = '' +
+      '<div style="display:grid;gap:2px">' +
+        '<span class="mono-sm dimmer">' + SF.esc(p.code) + ' — 1 of 1</span>' +
+        '<b>' + (soldOut ? "Claimed" : SF.money(p.price)) + '</b>' +
+      '</div>' +
+      '<button class="glitch glitch--solid' + (soldOut ? " is-off" : "") + '" type="button" ' +
+              'data-add-main="' + SF.esc(p.id) + '">' +
+        '<span class="glitch__label" data-text="Claim">Claim</span>' +
+      '</button>';
+  }
+
+  /* ============================================================
+     THE TURNTABLE — drag / keys / lookbook, with inertia + snap
+     ============================================================ */
+  (function turntable() {
+    var scene  = document.querySelector("[data-scene]");
+    var turn   = document.querySelector("[data-turn]");
+    var plinth = document.querySelector("[data-plinth]");
+    var degEl  = document.querySelector("[data-deg]");
+    if (!scene || !turn) return;
+
+    var rot = 0, vel = 0;
+    var down = false, lastX = 0, moved = false;
+    var idle = !SF.REDUCE;      // gentle auto-rotation until first touch
+    var raf = null;
+
+    /* Side seams must sit at the garment's body width, not the bounding box,
+       or the fabric edge floats detached from the silhouette. The body of every
+       cut spans roughly the middle 70% of the silhouette. */
+    function sizeUp() {
+      var w = turn.getBoundingClientRect().width;
+      turn.style.setProperty("--hw", (w / 2).toFixed(1) + "px");
+      var cut = turn.querySelector(".turn__face--front .cut");
+      var cw = cut ? cut.getBoundingClientRect().width : w;
+      turn.style.setProperty("--gw", (cw * 0.35).toFixed(1) + "px");
+    }
+    sizeUp();
+    window.addEventListener("resize", sizeUp, { passive: true });
+
+    /* signed shortest delta from the current angle to a target angle */
+    function deltaTo(target) {
+      var norm = ((rot % 360) + 360) % 360;
+      var d = target - norm;
+      if (d > 180) d -= 360;
+      if (d < -180) d += 360;
+      return d;
+    }
+
+    function nearestView(r) {
+      var norm = ((r % 360) + 360) % 360;
+      var best = VIEWS[0], bd = Infinity;
+      VIEWS.forEach(function (v) {
+        var d = Math.abs(((norm - v + 540) % 360) - 180);
+        if (d < bd) { bd = d; best = v; }
+      });
+      return best;
+    }
+
+    function paint() {
+      turn.style.setProperty("--rot", rot.toFixed(2) + "deg");
+      if (degEl) {
+        var norm = ((rot % 360) + 360) % 360;
+        degEl.textContent = SF.pad(Math.round(norm)).padStart(3, "0") + "\u00B0";
+      }
+      /* keep the lookbook in sync with whichever view we are nearest */
+      var near = nearestView(rot);
+      SF.qsa("[data-view]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(+b.getAttribute("data-view") === near));
+      });
+    }
+
+    function loop() {
+      if (down) { raf = requestAnimationFrame(loop); return; }
+
+      if (idle) {
+        rot += 0.14;                       // slow museum turntable
+        paint();
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+
+      if (Math.abs(vel) > 0.02) {
+        rot += vel;
+        vel *= 0.94;                       // inertia damping
+        paint();
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+
+      /* settle: snap to the nearest lookbook view, never a dead edge */
+      var target = rot + deltaTo(nearestView(rot));
+      if (Math.abs(target - rot) > 0.05) {
+        rot += (target - rot) * 0.12;
+        paint();
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+      rot = target;
+      paint();
+      raf = null;
+    }
+    function kick() { if (raf === null) raf = requestAnimationFrame(loop); }
+
+    scene.addEventListener("pointerdown", function (e) {
+      down = true; moved = false; lastX = e.clientX; vel = 0;
+      idle = false;
+      scene.classList.add("is-drag");
+      if (plinth) plinth.classList.add("has-moved");
+      turn.classList.remove("is-settle");
+      scene.setPointerCapture && scene.setPointerCapture(e.pointerId);
+      kick();
+    });
+
+    scene.addEventListener("pointermove", function (e) {
+      if (!down) return;
+      var dx = e.clientX - lastX;
+      lastX = e.clientX;
+      if (Math.abs(dx) > 1) moved = true;
+      rot += dx * 0.55;
+      vel = dx * 0.55;
+      paint();
+    });
+
+    function release() {
+      if (!down) return;
+      down = false;
+      scene.classList.remove("is-drag");
+      kick();
+    }
+    scene.addEventListener("pointerup", release);
+    scene.addEventListener("pointercancel", release);
+    window.addEventListener("pointerup", release);
+
+    /* keyboard */
+    scene.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      idle = false;
+      if (plinth) plinth.classList.add("has-moved");
+      var i = VIEWS.indexOf(nearestView(rot));
+      var n = (i + (e.key === "ArrowRight" ? 1 : -1) + VIEWS.length) % VIEWS.length;
+      rot += deltaTo(VIEWS[n]);
+      vel = 0;
+      turn.classList.add("is-settle");
+      paint();
+      setTimeout(function () { turn.classList.remove("is-settle"); }, 1150);
+    });
+
+    /* lookbook: flip to a named view */
+    SF.qsa("[data-view]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        idle = false;
+        if (plinth) plinth.classList.add("has-moved");
+        rot += deltaTo(+btn.getAttribute("data-view"));
+        vel = 0;
+        turn.classList.add("is-settle");
+        paint();
+        setTimeout(function () { turn.classList.remove("is-settle"); }, 1150);
+      });
+    });
+
+    /* pause the idle spin when the plinth is off screen */
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) {
+        if (en[0].isIntersecting) kick();
+        else if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+      }, { threshold: 0.05 }).observe(scene);
+    }
+
+    paint();
+    kick();
+  })();
+
+  /* ---------------- finish ---------------- */
+  SF.hydrate(document);
+  if (window.SFStore) window.SFStore.render();
+
+  var y = document.querySelector("[data-year]");
+  if (y) y.textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
