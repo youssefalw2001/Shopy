@@ -99,6 +99,7 @@
   <!-- =========================== FILTERS =========================== -->
   <section class="wrap" style="padding-top:clamp(30px,6vh,60px)">
     <div class="filters" data-filters role="group" aria-label="Filter by category"></div>
+    <div class="filters filters--brand" data-brands role="group" aria-label="Filter by brand"></div>
     <div class="gallery" data-grid></div>
   </section>
 
@@ -192,6 +193,8 @@
 </footer>
 
 <script src="assets/catalog.js"></script>
+<script src="assets/qr.js"></script>
+<script src="assets/solana.js"></script>
 <script src="assets/steazy.js"></script>
 <script src="assets/store.js"></script>
 <script>
@@ -203,21 +206,41 @@
   var fhost = document.querySelector("[data-filters]");
 
   /* deep-linkable category: shop.html?cat=hoodies */
+  var BRANDS = window.SF_BRANDS;
+  var bhost = document.querySelector("[data-brands]");
   var params = new URLSearchParams(location.search);
   var active = params.get("cat") || "all";
   if (active !== "all" && !CATS.some(function (c) { return c.id === active; })) active = "all";
+  var activeBrand = params.get("brand") || "all";
+  if (activeBrand !== "all" && !BRANDS.some(function (b) { return b.id === activeBrand; })) activeBrand = "all";
 
   /* --- filter chips with live counts --- */
+  /* Counts show what the OTHER filter would leave, so the two rows stay
+     honest about each other instead of promising results that are filtered out. */
+  function inBrand(p) { return activeBrand === "all" || p.brand === activeBrand; }
+  function inCat(p) { return active === "all" || p.cat === active; }
+
   function chips() {
     var all = [{ id: "all", name: "Everything" }].concat(CATS);
     fhost.innerHTML = all.map(function (c) {
-      /* count what the filter will actually render, claimed pieces included —
-         availability is communicated separately by "N pieces remain" above */
-      var n = c.id === "all"
-        ? CAT.length
-        : CAT.filter(function (p) { return p.cat === c.id; }).length;
+      var n = CAT.filter(function (p) {
+        return (c.id === "all" || p.cat === c.id) && inBrand(p);
+      }).length;
       return '<button class="chip" type="button" data-cat="' + c.id + '" ' +
              'aria-pressed="' + (c.id === active) + '">' + c.name +
+             '<span class="chip__n">' + n + '</span></button>';
+    }).join("");
+  }
+
+  function brandChips() {
+    if (!bhost) return;
+    var all = [{ id: "all", name: "All houses" }].concat(BRANDS);
+    bhost.innerHTML = all.map(function (b) {
+      var n = CAT.filter(function (p) {
+        return (b.id === "all" || p.brand === b.id) && inCat(p);
+      }).length;
+      return '<button class="chip chip--brand" type="button" data-brand="' + b.id + '" ' +
+             'aria-pressed="' + (b.id === activeBrand) + '">' + b.name +
              '<span class="chip__n">' + n + '</span></button>';
     }).join("");
   }
@@ -228,10 +251,10 @@
   var RHYTHM = ["wide", "mid", "mid", "tall", "tall", "wide", "mid", "mid", "tall", "tall", "wide", "mid"];
 
   function render() {
-    var list = CAT.filter(function (p) { return active === "all" || p.cat === active; });
+    var list = CAT.filter(function (p) { return inCat(p) && inBrand(p); });
 
     if (!list.length) {
-      grid.innerHTML = '<p class="empty">Nothing left in this category — everything was claimed.</p>';
+      grid.innerHTML = '<p class="empty">No pieces match that combination.</p>';
       return;
     }
     grid.innerHTML = list.map(function (p, i) {
@@ -249,20 +272,31 @@
     el.textContent = n + (n === 1 ? " piece remains" : " pieces remain");
   }
 
+  function syncUrl() {
+    var q = [];
+    if (active !== "all") q.push("cat=" + active);
+    if (activeBrand !== "all") q.push("brand=" + activeBrand);
+    history.replaceState(null, "", location.pathname + (q.length ? "?" + q.join("&") : ""));
+  }
+
+  function refresh() { chips(); brandChips(); syncUrl(); render(); }
+
   fhost.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-cat]");
     if (!btn) return;
     active = btn.getAttribute("data-cat");
-    SF.qsa("[data-cat]", fhost).forEach(function (b) {
-      b.setAttribute("aria-pressed", String(b === btn));
-    });
-    /* keep the URL shareable without a reload */
-    var u = active === "all" ? location.pathname : location.pathname + "?cat=" + active;
-    history.replaceState(null, "", u);
-    render();
+    refresh();
+  });
+
+  if (bhost) bhost.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-brand]");
+    if (!btn) return;
+    activeBrand = btn.getAttribute("data-brand");
+    refresh();
   });
 
   chips();
+  brandChips();
   render();
   remaining();
 

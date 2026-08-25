@@ -43,6 +43,13 @@
 
   function url(p) { return "product.html?id=" + encodeURIComponent(p.id); }
 
+  /* brand registry lookup — falls back to the house label */
+  function brand(id) {
+    var list = w.SF_BRANDS || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return { id: id || "house", name: (w.SF_CONFIG && w.SF_CONFIG.house) || "House", city: "" };
+  }
+
   /* ==================== garment silhouette markup ======================== */
   /* The garment "image" is forged from CSS clip-path + gradients.
      Zero image requests, infinitely scalable, themable per piece. */
@@ -77,6 +84,7 @@
           frameInner(p, opts) +
         '</a>' +
         '<div class="card__meta">' +
+          '<span class="card__brand">' + esc(brand(p.brand).name) + '</span>' +
           '<h3><a href="' + url(p) + '">' + esc(p.name) + '</a></h3>' +
           '<span class="px">' + (p.sold ? "Claimed" : money(p.price)) + '</span>' +
           (p.sold
@@ -407,7 +415,7 @@
 
   w.SF = {
     qs: qs, qsa: qsa, clamp: clamp, money: money, esc: esc,
-    byId: byId, url: url,
+    byId: byId, url: url, brand: brand,
     cardHTML: cardHTML, cutHTML: cutHTML, frameInner: frameInner,
     toast: toast, hydrate: hydrate,
     nextDrop: nextDrop, pad: pad,

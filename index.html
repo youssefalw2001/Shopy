@@ -48,6 +48,7 @@
     <a class="nav__link" href="shop.html?cat=jackets">Jackets</a>
     <a class="nav__link" href="shop.html?cat=shorts">Shorts</a>
     <a class="nav__link" href="shop.html?cat=shirts">Shirts</a>
+    <a class="nav__link" href="#houses">Houses</a>
     <a class="nav__link" href="#manifesto">Codex</a>
   </div>
 
@@ -184,10 +185,21 @@
   <!-- ========================== CATEGORIES ========================== -->
   <section class="cats" data-cats aria-label="Categories"></section>
 
+  <!-- =========================== HOUSES ============================= -->
+  <section class="sect wrap" id="houses">
+    <div class="sect-head" data-in>
+      <span class="idx">002 —</span>
+      <h2>The houses</h2>
+      <span class="hr" aria-hidden="true"></span>
+      <a class="ghost" href="shop.html">All pieces</a>
+    </div>
+    <div class="houses" data-houses></div>
+  </section>
+
   <!-- ======================= FEATURED GALLERY ======================= -->
   <section class="sect wrap">
     <div class="sect-head" data-in>
-      <span class="idx">002 —</span>
+      <span class="idx">003 —</span>
       <h2>On the floor</h2>
       <span class="hr" aria-hidden="true"></span>
       <a class="ghost" href="shop.html">All pieces</a>
@@ -274,6 +286,8 @@
 </footer>
 
 <script src="assets/catalog.js"></script>
+<script src="assets/qr.js"></script>
+<script src="assets/solana.js"></script>
 <script src="assets/steazy.js"></script>
 <script src="assets/store.js"></script>
 <script>
@@ -306,6 +320,25 @@
           '<div class="cat__cut cut cut--' + c.cut + '"></div>' +
           '<h3>' + c.name + '</h3>' +
           '<p>' + n + (n === 1 ? ' piece live' : ' pieces live') + '</p>' +
+        '</a>';
+    }).join("");
+  }
+
+  /* --- houses --- */
+  var houses = document.querySelector("[data-houses]");
+  if (houses && window.SF_BRANDS) {
+    houses.innerHTML = window.SF_BRANDS.map(function (b, i) {
+      var n = CAT.filter(function (p) { return p.brand === b.id && !p.sold; }).length;
+      return '' +
+        '<a class="house" href="shop.html?brand=' + b.id + '" data-in ' +
+           'style="--d:' + (i * 0.05).toFixed(2) + 's">' +
+          '<div class="house__top">' +
+            '<span>' + b.city + '</span>' +
+            (b.house ? '<span class="tag">House</span>' : '') +
+          '</div>' +
+          '<h3>' + b.name + '</h3>' +
+          '<p>' + b.blurb + '</p>' +
+          '<div class="house__n">' + n + (n === 1 ? ' piece live' : ' pieces live') + '</div>' +
         '</a>';
     }).join("");
   }

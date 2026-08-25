@@ -78,6 +78,7 @@
       <a href="#care">Garment Care</a>
       <a href="#auth">Authenticity</a>
       <a href="#ip">IP &amp; Originality</a>
+      <a href="#payment">Paying in Crypto</a>
       <a href="#terms">Terms of Sale</a>
       <a href="#privacy">Privacy</a>
     </nav>
@@ -116,6 +117,10 @@
         <p>Email <a href="mailto:studio@steazyflow.com">studio@steazyflow.com</a> with your order
           number. You will get a prepaid label within one working day. Refunds are processed
           within five working days of the piece arriving back and passing inspection.</p>
+        <p>Refunds are returned <strong>on-chain, in the asset you paid with</strong>, to the
+          wallet you paid from unless you tell us otherwise. We refund the token amount you
+          sent — if you paid in SOL and the price has since moved, the dollar value you
+          receive will differ. See <a href="#payment">Paying in Crypto</a>.</p>
         <h3>Faults</h3>
         <p>If a piece arrives damaged or with a manufacturing fault, tell us within 48 hours with
           photographs. Faulty pieces are refunded in full including all shipping, and we cover
@@ -170,6 +175,59 @@
           will respond within five working days.</p>
       </section>
 
+      <section id="payment" data-in>
+        <h2>Paying in Crypto</h2>
+        <p>Payment is made on the <strong>Solana</strong> network, from your own wallet, in
+          either <strong>USDC</strong> or <strong>SOL</strong>. We never take custody of your
+          wallet, never ask for a seed phrase, and never hold your keys. There is no card
+          and no card processor involved.</p>
+
+        <h3>What you are agreeing to</h3>
+        <ul>
+          <li><strong>Blockchain payments are irreversible.</strong> Once a transaction
+            confirms it cannot be recalled, reversed or disputed. There is no chargeback
+            mechanism and no intermediary who can claw funds back on your behalf.</li>
+          <li><strong>You are responsible for sending correctly.</strong> Send the exact
+            amount shown, in the asset shown, on Solana mainnet. Funds sent on the wrong
+            network, in the wrong token, or to any address other than the one displayed are
+            permanently lost and we cannot recover them.</li>
+          <li><strong>Network fees are yours.</strong> Solana transaction fees are paid by
+            you and are separate from the price of the garment.</li>
+        </ul>
+
+        <h3>Prices, quotes and volatility</h3>
+        <p>Garments are priced in <strong>US dollars</strong>. Paying in USDC is one-to-one
+          with that price. If you choose SOL, the amount is calculated from a live rate at
+          the moment you request payment, and that quote is locked for your order — if the
+          SOL price moves while you are paying, the quoted amount does not change.</p>
+
+        <h3>Underpayment and overpayment</h3>
+        <p>Each order carries a unique reference so your transaction can be matched to it.
+          If the amount received is short of the quote, the order will not complete and the
+          piece returns to the floor — contact us and we will return the received funds or
+          apply them to a completed order, at your choice. If you overpay, tell us and we
+          will refund the difference to the sending wallet.</p>
+
+        <h3>Refunds</h3>
+        <p>Approved returns are refunded in the <strong>same asset you paid in</strong>, to
+          the wallet you paid from unless you nominate another. We refund the
+          <strong>token amount</strong> received, not its dollar value at the time of the
+          refund. If you paid in SOL and the SOL price has moved, the dollar value of your
+          refund will differ from what you originally spent. Paying in USDC avoids this
+          entirely, which is why it is the default.</p>
+
+        <h3>Confirmation</h3>
+        <p>Your order is not confirmed by the checkout screen — it is confirmed by the
+          transaction on chain. Every order records its reference and transaction signature,
+          both of which are publicly verifiable. Keep your order number and signature; they
+          are your proof of payment.</p>
+
+        <h3>Tax</h3>
+        <p>Paying with digital assets may be a taxable disposal where you live. We do not
+          provide tax advice and cannot tell you what you owe — that is between you and your
+          own adviser.</p>
+      </section>
+
       <section id="terms" data-in>
         <h2>Terms of Sale</h2>
         <h3>Reservations</h3>
@@ -183,8 +241,9 @@
           the garment is found damaged during final inspection, or if a pricing error is
           identified before dispatch.</p>
         <h3>Payment</h3>
-        <p>Payment is processed by <strong>Stripe</strong>. Card details are entered on Stripe's
-          hosted checkout and are never transmitted to or stored by this site.</p>
+        <p>Payment is made on-chain in USDC or SOL from your own wallet. See
+          <a href="#payment">Paying in Crypto</a> for the full terms, including the fact that
+          confirmed blockchain payments cannot be reversed or charged back.</p>
         <h3>Statutory rights</h3>
         <p>Nothing in these terms limits your statutory rights as a consumer, including rights
           relating to goods that are faulty or not as described.</p>
@@ -194,8 +253,16 @@
         <h2>Privacy</h2>
         <h3>What we collect</h3>
         <p>Your name, email, and shipping address to fulfil an order. Your email alone if you
-          join the drop list. Payment details go directly to Stripe and we never see or hold
-          your card number.</p>
+          join the drop list. We never see or hold your private keys, and we never ask for a
+          seed phrase — <strong>nobody legitimate ever will</strong>.</p>
+
+        <h3>On-chain data is public and permanent</h3>
+        <p>To match your payment to your order we record the wallet address you paid from, the
+          order's reference, and the transaction signature. Understand that this information
+          already exists publicly on the Solana blockchain, is visible to anyone, and
+          <strong>cannot be deleted by us or by anyone else</strong> — not even if you ask.
+          That is a property of the network, not a choice we made. If you would rather your
+          purchase not be linkable to a wallet you use elsewhere, pay from a separate one.</p>
         <h3>What we do with it</h3>
         <p>Fulfil orders, handle returns, and — only if you opted in — tell you when a drop is
           coming. We do not sell, rent or share your data with anyone beyond the processors
@@ -216,7 +283,11 @@
           written to match how the store actually behaves — it is not legal advice. Have a
           qualified solicitor in your trading jurisdiction review it, insert your registered
           company name, address and VAT/tax number, and confirm your statutory cooling-off
-          obligations before you take a single real payment.</span>
+          obligations before you take a single real payment.
+          <b>Accepting crypto raises additional questions</b> — consumer-protection rules that
+          assume a reversible payment method, money-transmission and VASP registration, AML
+          duties, and how you account for digital assets received. Get advice specific to
+          where you trade before you switch this on.</span>
         </div>
       </section>
 
@@ -267,6 +338,8 @@
 </footer>
 
 <script src="assets/catalog.js"></script>
+<script src="assets/qr.js"></script>
+<script src="assets/solana.js"></script>
 <script src="assets/steazy.js"></script>
 <script src="assets/store.js"></script>
 <script>

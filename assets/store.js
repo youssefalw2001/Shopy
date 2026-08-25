@@ -5,13 +5,19 @@
    The drawer and the checkout modal are INJECTED by this file, so every page
    gets an identical, always-in-sync checkout without duplicating markup.
 
-   PAYMENT ROUTING (in priority order):
-     1. SF_CONFIG.checkoutEndpoint  -> POST the bag, redirect to the returned
-        Stripe Checkout Session url. Supports multi-item bags. Needs a tiny
-        serverless function (see README.md).
-     2. product.pay (Stripe Payment Link) -> zero-backend, single-item bags.
-     3. Neither -> DEMO mode. Completes the flow, records the order locally,
-        takes no money.
+   PAYMENT — SOLANA FIRST
+     Step 3 builds a Solana Pay transfer request, renders it as a QR plus a
+     wallet deeplink, then watches the chain for a transaction carrying the
+     order's unique reference and validates the amount that actually landed.
+
+     Rails: USDC (1:1 with the listed price, no oracle) and SOL (live rate,
+     locked at quote time). An optional card rail appears only if
+     SF_CONFIG.card.checkoutEndpoint is set.
+
+   ── THE TRUST BOUNDARY ──────────────────────────────────────────────────────
+   This verification runs in the BUYER'S browser. A confirmed-looking checkout
+   is not proof of payment. Every order stores a reference pubkey and a
+   transaction signature — verify those on chain yourself before shipping.
    ========================================================================== */
 (function (w, d) {
   "use strict";
@@ -131,15 +137,6 @@
       return '<option value="' + SF.esc(c) + '">' + SF.esc(c) + '</option>';
     }).join("");
 
-    var demoNote = CFG.live ? "" :
-      '<div class="note note--acc" data-demo>' +
-        '<svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">' +
-        '<circle cx="6.5" cy="6.5" r="5.6" stroke="#B9A6FF" stroke-opacity=".7"/>' +
-        '<path d="M6.5 3.6v3.6M6.5 9.2v.5" stroke="#B9A6FF" stroke-width="1.1"/></svg>' +
-        '<span><b>Demo mode.</b> No card is charged and no payment details are collected. ' +
-        'Add your Stripe links in <code>assets/catalog.js</code> to go live.</span>' +
-      '</div>';
-
     var el = d.createElement("div");
     el.setAttribute("data-sf-shell", "");
     el.innerHTML = '' +
@@ -230,23 +227,8 @@
               '</div>' +
             '</div>' +
 
-            /* ---- step 3 ---- */
-            '<div class="pane" data-pane="3">' +
-              '<div class="field">' +
-                '<label>Delivery</label>' +
-                '<div class="opts" data-ship>' +
-                  '<button class="opt" type="button" data-ship-opt="standard" aria-pressed="true">Standard — 3–5 days</button>' +
-                  '<button class="opt" type="button" data-ship-opt="express" aria-pressed="false">Express — 48h</button>' +
-                '</div>' +
-              '</div>' +
-              '<div class="mini" data-summary></div>' +
-              demoNote +
-              '<div class="trust">' +
-                '<span><i class="tk"></i> Encrypted checkout</span>' +
-                '<span><i class="tk"></i> Card details never touch this site</span>' +
-                '<span><i class="tk"></i> 14-day returns</span>' +
-              '</div>' +
-            '</div>' +
+            /* ---- step 3: payment, fully rendered by renderPay() ---- */
+            '<div class="pane" data-pane="3"><div data-pay></div></div>' +
 
             /* ---- done ---- */
             '<div class="pane" data-pane="4">' +
@@ -259,6 +241,7 @@
                 '<h3>It\u2019s yours. Only yours.</h3>' +
                 '<p data-done-copy></p>' +
                 '<div class="done__no" data-done-no></div>' +
+                '<div data-done-chain></div>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -348,15 +331,168 @@
     }).join("") || '<p class="mono dimmer">Your bag is empty</p>';
   }
 
+  /* ==================== payment rails =================================== */
+  var SOL = CFG.solana || {};
+  var rail = SOL.defaultRail || "usdc";
+  var payState = "quote";        /* quote | waiting */
+  var quote = null;              /* { rail, usd, amount, rate, decimals } */
+  var payCtx = null;             /* { reference, url, no, info, watcher } */
+
+  var RAIL_LABEL = { usdc: "USDC", sol: "SOL", card: "Card" };
+
+  function railList() {
+    var list = (SOL.rails || ["usdc"]).slice();
+    if (CFG.card && CFG.card.checkoutEndpoint) list.push("card");
+    return list;
+  }
+
+  /* SOL is quoted to 6dp: plenty of precision, and it keeps the payment URL
+     short enough to stay in a low QR version. */
+  function railDp(r) { return r === "sol" ? 6 : 2; }
+
+  /* USDC is 1:1 with the listed price so it needs no oracle. SOL does, which
+     is why this is async and can fail. */
+  function refreshQuote() {
+    var usd = total();
+    if (rail === "card") { quote = { rail: "card", usd: usd }; return Promise.resolve(quote); }
+    if (rail === "usdc") {
+      quote = { rail: "usdc", usd: usd, rate: 1,
+                amount: Math.round(usd * 100) / 100,
+                decimals: SOL.usdcDecimals == null ? 6 : SOL.usdcDecimals };
+      return Promise.resolve(quote);
+    }
+    return SFSol.solUsd().then(function (rate) {
+      quote = { rail: "sol", usd: usd, rate: rate,
+                amount: SFSol.usdToSol(usd, rate, 6),
+                decimals: SOL.solDecimals == null ? 9 : SOL.solDecimals };
+      return quote;
+    });
+  }
+
+  function amountLabel(q) {
+    if (!q) return "\u2026";
+    if (q.rail === "card") return SF.money(q.usd);
+    return SFSol.fmtAmount(q.amount, railDp(q.rail)) + " " + RAIL_LABEL[q.rail];
+  }
+
   function renderSummary() {
     var host = d.querySelector("[data-summary]");
     if (!host) return;
     var sub = subtotal(), ship = shipping();
-    host.innerHTML = '' +
+    var rows = '' +
       '<div class="mini__row"><span>Pieces <em>' + bag.length + '</em></span><b>' + SF.money(sub) + '</b></div>' +
       '<div class="mini__row"><span>Shipping <em>' + shipMode + '</em></span><b>' +
         (ship === 0 ? "Free" : SF.money(ship)) + '</b></div>' +
       '<div class="mini__row"><span>Total</span><b>' + SF.money(sub + ship) + '</b></div>';
+
+    if (quote && quote.rail !== "card") {
+      rows += '<div class="mini__row"><span>Due in <em>' + RAIL_LABEL[quote.rail] +
+              '</em></span><b class="acc">' + amountLabel(quote) + '</b></div>';
+      if (quote.rail === "sol") {
+        rows += '<div class="mini__row"><span class="mono-sm dimmer">1 SOL = ' +
+                SF.money(quote.rate) + ", locked for this order</span><b></b></div>";
+      }
+    }
+    host.innerHTML = rows;
+  }
+
+  /* ---- step 3: the quote view ---- */
+  function renderPay() {
+    var host = d.querySelector("[data-pay]");
+    if (!host) return;
+    if (payState === "waiting") { renderPayWaiting(host); return; }
+
+    var st = SFSol.ready();
+    var list = railList();
+    var opts = list.map(function (r) {
+      return '<button class="opt" type="button" data-rail="' + r + '" aria-pressed="' +
+             (r === rail) + '">' + RAIL_LABEL[r] + '</button>';
+    }).join("");
+
+    var notice = "";
+    if (rail !== "card" && !st.ok) {
+      notice =
+        '<div class="note note--warn" data-pay-unconfigured>' +
+          '<span><b>' +
+          (st.reason === "bad-wallet" ? "That wallet address is not valid."
+                                      : "No merchant wallet is set.") +
+          '</b> This store cannot request a real payment yet. Put your Solana ' +
+          'address in <code>solana.recipient</code> in <code>assets/catalog.js</code>. ' +
+          'You can still walk the whole flow — the order is recorded locally and ' +
+          '<b>no payment is requested</b>.</span>' +
+        '</div>';
+    }
+
+    host.innerHTML =
+      '<div class="field">' +
+        '<label>Delivery</label>' +
+        '<div class="opts" data-ship>' +
+          '<button class="opt" type="button" data-ship-opt="standard" aria-pressed="' +
+            (shipMode === "standard") + '">Standard \u2014 3\u20135 days</button>' +
+          '<button class="opt" type="button" data-ship-opt="express" aria-pressed="' +
+            (shipMode === "express") + '">Express \u2014 48h</button>' +
+        '</div>' +
+      '</div>' +
+      (list.length > 1 ?
+        '<div class="field">' +
+          '<label>Pay with</label>' +
+          '<div class="opts" data-rails>' + opts + '</div>' +
+        '</div>' : "") +
+      '<div class="mini" data-summary></div>' +
+      notice +
+      '<div class="trust">' +
+        (rail === "card"
+          ? '<span><i class="tk"></i> Card details never touch this site</span>'
+          : '<span><i class="tk"></i> Settles on Solana in seconds</span>' +
+            '<span><i class="tk"></i> Non-custodial \u2014 pay from your own wallet</span>') +
+        '<span><i class="tk"></i> 14-day returns</span>' +
+      '</div>';
+
+    renderSummary();
+  }
+
+  /* ---- step 3: the awaiting-payment view ---- */
+  function renderPayWaiting(host) {
+    var q = quote, ctx = payCtx;
+    if (!ctx) { payState = "quote"; renderPay(); return; }
+
+    var qr;
+    try {
+      qr = SFQR.svg(ctx.url, { quiet: 3, radius: 2 });
+    } catch (e) {
+      qr = '<p class="mono dimmer" style="padding:20px;text-align:center">' +
+           'QR could not be generated \u2014 use the button</p>';
+    }
+
+    host.innerHTML =
+      '<div class="paynow">' +
+        '<div class="paynow__qr">' + qr + '</div>' +
+        '<div class="paynow__side">' +
+          '<div class="mono dimmer">Send exactly</div>' +
+          '<div class="paynow__amt">' + amountLabel(q) + '</div>' +
+          '<div class="mono-sm dimmer">' + SF.money(q.usd) + ' total</div>' +
+          '<a class="glitch glitch--solid glitch--block" href="' + SF.esc(ctx.url) + '">' +
+            '<span class="glitch__label" data-text="Open wallet">Open wallet</span>' +
+            '<span class="glitch__arrow" aria-hidden="true"></span>' +
+          '</a>' +
+          '<p class="mono-sm dimmer" style="margin:0;line-height:1.6">' +
+            'Scan with any Solana wallet, or tap to open one on this device.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="paywait" data-pay-status>' +
+        '<span class="spin spin--dark" aria-hidden="true"></span>' +
+        '<span>Watching the chain for your payment\u2026</span>' +
+      '</div>' +
+      '<div class="spec">' +
+        '<div class="spec__row"><div class="spec__k">To</div>' +
+          '<div class="spec__v"><code class="brk">' + SF.esc(SOL.recipient) + '</code></div></div>' +
+        '<div class="spec__row"><div class="spec__k">Reference</div>' +
+          '<div class="spec__v"><code class="brk">' + SF.esc(ctx.reference) + '</code></div></div>' +
+        '<div class="spec__row"><div class="spec__k">Network</div>' +
+          '<div class="spec__v">' + SF.esc(SOL.cluster || "mainnet-beta") + '</div></div>' +
+      '</div>' +
+      '<div class="note"><span>The reference is how your transaction is matched to ' +
+        'this order. Keep this window open until it confirms.</span></div>';
   }
 
   function renderFoot() {
@@ -372,10 +508,25 @@
       return;
     }
 
-    var label = step === 3 ? "Pay " + SF.money(total()) : "Continue";
+    if (step === 3 && payState === "waiting") {
+      host.innerHTML = '' +
+        '<div class="tot"><span>Awaiting</span><b>' + amountLabel(quote) + '</b></div>' +
+        '<button class="back" type="button" data-pay-cancel>Cancel payment</button>';
+      return;
+    }
+
+    var label = "Continue";
+    if (step === 3) {
+      label = rail === "card" ? "Pay " + SF.money(total())
+            : SFSol.ready().ok ? "Create payment request"
+            : "Record order (no payment)";
+    }
+    var totVal = (step === 3 && quote && quote.rail !== "card")
+      ? amountLabel(quote) : SF.money(total());
+
     host.innerHTML = '' +
       '<div class="tot"><span>' + (step === 3 ? "Total due" : "Bag total") + '</span><b>' +
-        SF.money(total()) + '</b></div>' +
+        totVal + '</b></div>' +
       (step > 1 ? '<button class="back" type="button" data-step-back>Back</button>' : "") +
       '<button class="glitch glitch--solid" type="button" data-step-next' +
         (bag.length ? "" : " disabled") + '>' +
@@ -548,12 +699,16 @@
     if (lbl && label) { lbl.textContent = label; lbl.setAttribute("data-text", label); }
   }
 
-  function recordOrder(no, info) {
+  function recordOrder(no, info, payment) {
     var orders = read(K_ORDER, []);
     orders.push({
-      no: no, at: Date.now(), mode: CFG.live ? "live" : "demo",
-      items: lines().map(function (p) { return { id: p.id, code: p.code, name: p.name, price: p.price }; }),
-      shipping: shipMode, total: total(), customer: info
+      no: no, at: Date.now(),
+      items: lines().map(function (p) {
+        return { id: p.id, code: p.code, name: p.name, price: p.price, brand: p.brand };
+      }),
+      shipping: shipMode, total: total(), customer: info,
+      /* the receipt: reference + signature are what you verify before shipping */
+      payment: payment || { rail: "none" }
     });
     write(K_ORDER, orders);
 
@@ -566,74 +721,166 @@
     write(K_SOLD, sold);
   }
 
-  function finish(no, info) {
+  function finish(no, info, payment) {
     var copy = d.querySelector("[data-done-copy]");
     var noEl = d.querySelector("[data-done-no]");
+    var chainEl = d.querySelector("[data-done-chain]");
     var n = bag.length;
+    var paid = !!(payment && payment.signature);
 
-    recordOrder(no, info);
+    recordOrder(no, info, payment);
     clear();
 
     if (copy) {
-      copy.innerHTML = (CFG.live
-        ? "Confirmation is on its way to <strong>" + SF.esc(info.email) + "</strong>. "
-        : "Demo order recorded locally — no payment was taken. ") +
+      copy.innerHTML = (paid
+        ? "Payment confirmed on chain. A receipt is on its way to <strong>" +
+          SF.esc(info.email) + "</strong>. "
+        : "Recorded locally \u2014 <strong>no payment was taken</strong>. ") +
         n + (n === 1 ? " piece has" : " pieces have") +
         " been retired from the floor and will not be produced again.";
     }
     if (noEl) noEl.textContent = no;
+    if (chainEl) {
+      chainEl.innerHTML = paid
+        ? '<a class="ghost" href="' + SFSol.explorer(payment.signature) +
+            '" target="_blank" rel="noopener">View transaction on Solscan</a>' +
+          '<p class="mono-sm dimmer brk" style="margin:12px 0 0">' +
+            SF.esc(payment.signature) + '</p>'
+        : "";
+    }
+
+    if (payCtx && payCtx.watcher) payCtx.watcher.cancel();
+    payCtx = null;
+    payState = "quote";
 
     step = 4;
     renderSteps();
     render();
   }
 
+  /* Optional card rail — only reachable when an endpoint is configured. */
+  function payCard(info) {
+    var ep = CFG.card && CFG.card.checkoutEndpoint;
+    if (!ep) { SF.toast("Card payments are not configured", "err"); return; }
+    payingBtn(true, "Redirecting\u2026");
+    fetch(ep, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: lines().map(function (p) {
+          return { id: p.id, code: p.code, name: p.name, price: p.price };
+        }),
+        shipping: shipMode, customer: info
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.url) { w.location.href = j.url; return; }
+        throw new Error("no url");
+      })
+      .catch(function () {
+        payingBtn(false, "Pay " + SF.money(total()));
+        SF.toast("Payment gateway unreachable", "err");
+      });
+  }
+
   function pay() {
     var info = details();
-    var L = lines();
 
-    /* --- route 1: serverless Stripe Checkout Session (multi-item safe) --- */
-    if (CFG.checkoutEndpoint) {
-      payingBtn(true, "Redirecting\u2026");
-      fetch(CFG.checkoutEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: L.map(function (p) { return { id: p.id, code: p.code, name: p.name, price: p.price }; }),
-          shipping: shipMode,
-          customer: info
-        })
-      })
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          if (j && j.url) { w.location.href = j.url; return; }
-          throw new Error("no url");
-        })
-        .catch(function () {
-          payingBtn(false, "Pay " + SF.money(total()));
-          SF.toast("Payment gateway unreachable", "err");
+    if (rail === "card") { payCard(info); return; }
+
+    var st = SFSol.ready();
+    if (!st.ok) {
+      /* Unconfigured store. Complete the flow so the operator can test it, but
+         never imply money moved — no signature is recorded. */
+      payingBtn(true, "Recording\u2026");
+      setTimeout(function () {
+        finish(orderNo(), info, { rail: "none", unconfigured: st.reason });
+      }, 700);
+      return;
+    }
+
+    payingBtn(true, "Preparing\u2026");
+
+    refreshQuote().then(function (q) {
+      var reference = SFSol.newReference();
+      var no = orderNo();
+      var codes = lines().map(function (p) { return p.code; }).join(", ");
+
+      var url = SFSol.payUrl({
+        recipient: SOL.recipient,
+        amount: SFSol.fmtAmount(q.amount, railDp(q.rail)),
+        splToken: q.rail === "usdc" ? SOL.usdcMint : null,
+        reference: reference,
+        label: CFG.house || "SteazyFlow",
+        message: codes + " \u2014 1 of 1",
+        memo: no
+      });
+
+      payCtx = { reference: reference, url: url, no: no, info: info };
+      payState = "waiting";
+      renderPay();
+      renderFoot();
+
+      var watcher = SFSol.watch({
+        reference: reference,
+        recipient: SOL.recipient,
+        amount: q.amount,
+        splToken: q.rail === "usdc" ? SOL.usdcMint : null,
+        decimals: q.decimals,
+        onTick: function (ev) {
+          var el = d.querySelector("[data-pay-status]");
+          if (!el) return;
+          if (ev.state === "found") {
+            el.innerHTML = '<span class="spin spin--dark" aria-hidden="true"></span>' +
+                           '<span>Payment seen \u2014 verifying the amount\u2026</span>';
+          } else if (ev.state === "rpc-error") {
+            el.innerHTML = '<span class="spin spin--dark" aria-hidden="true"></span>' +
+                           '<span>Network busy \u2014 still watching\u2026</span>';
+          }
+        }
+      });
+      payCtx.watcher = watcher;
+
+      watcher.promise.then(function (res) {
+        if (!payCtx) return;
+        finish(payCtx.no, payCtx.info, {
+          rail: q.rail, amount: q.amount, usd: q.usd, rate: q.rate,
+          reference: reference, signature: res.signature,
+          received: res.received, slot: res.slot,
+          cluster: SOL.cluster || "mainnet-beta"
         });
-      return;
-    }
+      }).catch(function (err) {
+        if (!payCtx) return;
+        var reason = (err && err.message) || "failed";
+        payState = "quote";
+        payCtx = null;
+        renderPay();
+        renderFoot();
+        if (reason === "timeout") {
+          SF.toast("Payment window expired", "err");
+        } else if (reason === "underpaid") {
+          var r = (err && err.result) || {};
+          SF.toast("Underpaid \u2014 got " + r.received + " of " + r.expected, "err");
+        } else {
+          SF.toast("Not verified: " + reason, "err");
+        }
+      });
+    }).catch(function (e) {
+      payingBtn(false, "Create payment request");
+      SF.toast(e && e.message === "no-rate"
+        ? "No SOL price available \u2014 pay in USDC"
+        : "Could not create the payment request", "err");
+    });
+  }
 
-    /* --- route 2: Stripe Payment Link (single piece, zero backend) ------- */
-    if (L.length === 1 && L[0].pay) {
-      payingBtn(true, "Redirecting\u2026");
-      var link = L[0].pay +
-        (L[0].pay.indexOf("?") > -1 ? "&" : "?") +
-        "prefilled_email=" + encodeURIComponent(info.email);
-      w.location.href = link;
-      return;
-    }
-
-    if (L.length > 1 && L.some(function (p) { return p.pay; })) {
-      SF.toast("Multi-piece orders need a checkout endpoint", "err");
-      return;
-    }
-
-    /* --- route 3: demo ------------------------------------------------- */
-    payingBtn(true, "Processing\u2026");
-    setTimeout(function () { finish(orderNo(), info); }, 900);
+  function cancelPayment() {
+    if (payCtx && payCtx.watcher) payCtx.watcher.cancel();
+    payCtx = null;
+    payState = "quote";
+    renderPay();
+    renderFoot();
+    SF.toast("Payment cancelled");
   }
 
   /* ==================== step machine ==================================== */
@@ -647,13 +894,21 @@
     }
     if (step === 2) {
       if (!validateDetails()) return;
-      step = 3; renderSteps(); render();
+      step = 3;
+      payState = "quote";
+      renderSteps();
+      render();
+      renderPay();
+      /* the SOL rail needs a live rate, so the quote settles asynchronously */
+      refreshQuote().then(function () { renderPay(); renderFoot(); })
+                    .catch(function () { quote = null; renderPay(); renderFoot(); });
       return;
     }
     if (step === 3) { pay(); }
   }
 
   function back() {
+    if (step === 3 && payState === "waiting") { cancelPayment(); return; }
     if (step > 1 && step < 4) { step -= 1; renderSteps(); render(); }
   }
 
@@ -699,8 +954,25 @@
         SF.qsa("[data-ship-opt]").forEach(function (b) {
           b.setAttribute("aria-pressed", String(b === el));
         });
-        renderSummary(); renderFoot(); renderBagFoot();
+        /* shipping changes the total, so the crypto quote has to move with it */
+        refreshQuote().catch(function () { quote = null; }).then(function () {
+          renderSummary(); renderFoot(); renderBagFoot();
+        });
         return;
+      }
+
+      el = t.closest && t.closest("[data-rail]");
+      if (el) {
+        e.preventDefault();
+        rail = el.getAttribute("data-rail");
+        refreshQuote().catch(function () { quote = null; }).then(function () {
+          renderPay(); renderFoot();
+        });
+        return;
+      }
+
+      if (t.closest && t.closest("[data-pay-cancel]")) {
+        e.preventDefault(); cancelPayment(); return;
       }
     });
 

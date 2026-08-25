@@ -694,6 +694,12 @@ input,select,textarea{ font:inherit; color:inherit; }
   font-family:var(--f-mono); font-size:9.5px; letter-spacing:.16em;
   text-transform:uppercase;
 }
+.card__brand{
+  grid-column:1/-1;
+  font-size:8.5px; letter-spacing:.28em; color:var(--accent);
+  margin-bottom:1px;
+}
+.card.is-sold .card__brand{ color:var(--sold); }
 .card__meta h3{ margin:0; font-size:10px; letter-spacing:.16em; font-weight:500; color:var(--chrome); }
 .card__meta .px{ color:var(--chrome); }
 .card__meta .qt{
@@ -726,6 +732,64 @@ input,select,textarea{ font:inherit; color:inherit; }
   box-shadow:0 0 24px -8px var(--accent-glow);
 }
 .chip__n{ color:inherit; opacity:.55; margin-left:6px; }
+
+/* the brand row reads as a quieter second axis, not a peer of the categories */
+.filters--brand{ margin-top:-8px; padding-bottom:clamp(20px,3.4vh,36px); }
+.chip--brand{ font-size:9px; padding:8px 14px; }
+.chip--brand[aria-pressed="true"]{
+  color:var(--chrome); background:rgba(185,166,255,.14);
+  border-color:rgba(185,166,255,.5); box-shadow:none;
+}
+
+/* house line on the exhibit */
+.info__brand{
+  display:inline-flex; align-items:baseline; gap:10px;
+  font-family:var(--f-mono); font-size:10px; letter-spacing:.24em;
+  text-transform:uppercase;
+  width:fit-content;
+}
+.info__brand b{ color:var(--accent); font-weight:400; }
+.info__brand span{ color:var(--ghost); }
+.info__brand:hover b{ color:var(--chrome); }
+
+/* houses strip */
+.houses{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:clamp(14px,2vw,24px);
+}
+.house{
+  display:grid; gap:9px; align-content:start;
+  padding:clamp(16px,2vw,24px);
+  border:1px solid var(--edge-soft); border-radius:14px;
+  background:linear-gradient(165deg, rgba(255,255,255,.032), rgba(255,255,255,.008));
+  transition:border-color .4s, transform .5s var(--ease-out), box-shadow .5s var(--ease-out);
+}
+.house:hover{
+  border-color:rgba(185,166,255,.32);
+  transform:translateY(-4px);
+  box-shadow:0 26px 60px -34px #000, 0 0 44px -28px var(--accent-glow);
+}
+.house__top{
+  display:flex; align-items:baseline; gap:10px;
+  font-family:var(--f-mono); font-size:9px; letter-spacing:.26em;
+  text-transform:uppercase; color:var(--ghost);
+}
+.house__top .tag{
+  color:#0A0A0C; background:var(--accent);
+  padding:3px 7px; border-radius:999px; font-size:8px;
+}
+.house h3{
+  margin:0; font-size:clamp(16px,1.7vw,22px); letter-spacing:-.03em;
+  font-variation-settings:"wght" 620;
+}
+.house p{
+  margin:0; font-size:12.5px; line-height:1.6; color:var(--smoke);
+  font-variation-settings:"wght" 330;
+}
+.house__n{
+  font-family:var(--f-mono); font-size:9px; letter-spacing:.24em;
+  text-transform:uppercase; color:var(--accent);
+}
 
 /* editorial asymmetric gallery — deliberately NOT a uniform grid */
 .gallery{
@@ -1319,11 +1383,66 @@ input,select,textarea{ font:inherit; color:inherit; }
   border:1px dashed rgba(185,166,255,.35);
 }
 
+/* ---- Solana Pay: the payment plaque ---- */
+.paynow{
+  display:grid; grid-template-columns:auto 1fr; gap:clamp(16px,3vw,26px);
+  align-items:start;
+}
+@media (max-width:560px){ .paynow{ grid-template-columns:1fr; justify-items:center; text-align:center; } }
+
+/* QR must be dark-on-light with a real quiet zone to scan reliably — this is
+   the one place the palette gives way to function. */
+.paynow__qr{
+  width:clamp(150px,42vw,196px);
+  padding:12px;
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 0 0 1px rgba(255,255,255,.14), 0 26px 60px -30px #000,
+             0 0 60px -26px var(--accent-glow);
+}
+.paynow__qr svg{ display:block; width:100%; height:auto; border-radius:4px; }
+
+.paynow__side{ display:grid; gap:10px; align-content:start; }
+.paynow__amt{
+  font-size:clamp(26px,4vw,38px); line-height:1;
+  letter-spacing:-.035em;
+  font-variation-settings:"wght" 660;
+  background:linear-gradient(96deg, var(--accent) 6%, #fff 54%, var(--accent-hot) 96%);
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:transparent;
+}
+
+.paywait{
+  display:flex; align-items:center; gap:11px;
+  padding:13px 15px; border-radius:9px;
+  border:1px solid rgba(185,166,255,.22);
+  background:rgba(185,166,255,.05);
+  font-family:var(--f-mono); font-size:9.5px; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--accent);
+}
+
+.note--warn{
+  border-color:rgba(255,212,137,.26);
+  background:rgba(255,212,137,.055);
+}
+.note--warn b{ color:var(--warn); }
+
+code{
+  font-family:var(--f-mono); font-size:11px;
+  padding:2px 6px; border-radius:4px;
+  background:rgba(255,255,255,.06); color:var(--accent);
+}
+.brk{ word-break:break-all; overflow-wrap:anywhere; }
+
 /* spinner */
 .spin{
   width:14px; height:14px; flex:none; border-radius:50%;
   border:1.5px solid rgba(10,10,12,.25); border-top-color:#0A0A0C;
   animation:spin .7s linear infinite;
+}
+.spin--dark{
+  border-color:rgba(185,166,255,.25);
+  border-top-color:var(--accent);
 }
 
 /* ============================= 11 TOAST ================================== */

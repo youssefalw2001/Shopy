@@ -118,6 +118,8 @@
 </footer>
 
 <script src="assets/catalog.js"></script>
+<script src="assets/qr.js"></script>
+<script src="assets/solana.js"></script>
 <script src="assets/steazy.js"></script>
 <script src="assets/store.js"></script>
 <script>
@@ -131,6 +133,7 @@
   var host = document.querySelector("[data-exhibit-host]");
   var id   = new URLSearchParams(location.search).get("id");
   var p    = SF.byId(id) || null;
+  var BR   = p ? SF.brand(p.brand) : null;
 
   /* ---------------- not found ---------------- */
   if (!p) {
@@ -186,7 +189,11 @@
     finish: "Finish", fit: "Fit", care: "Care"
   };
   function specRows() {
-    return Object.keys(SPEC_LABELS).filter(function (k) { return p.specs && p.specs[k]; })
+    var head = '<div class="spec__row"><div class="spec__k">House</div>' +
+      '<div class="spec__v"><strong>' + SF.esc(BR.name) + '</strong>' +
+      (BR.city ? ' \u2014 ' + SF.esc(BR.city) : '') +
+      (BR.blurb ? '<br>' + SF.esc(BR.blurb) : '') + '</div></div>';
+    return head + Object.keys(SPEC_LABELS).filter(function (k) { return p.specs && p.specs[k]; })
       .map(function (k) {
         return '<div class="spec__row">' +
                  '<div class="spec__k">' + SPEC_LABELS[k] + '</div>' +
@@ -212,6 +219,8 @@
 
       '<nav class="crumbs" aria-label="Breadcrumb">' +
         '<a href="shop.html">Gallery</a><span aria-hidden="true">/</span>' +
+        '<a href="shop.html?brand=' + SF.esc(p.brand) + '">' + SF.esc(BR.name) + '</a>' +
+        '<span aria-hidden="true">/</span>' +
         '<a href="shop.html?cat=' + SF.esc(p.cat) + '">' + SF.esc(p.cat) + '</a>' +
         '<span aria-hidden="true">/</span>' +
         '<span aria-current="page">' + SF.esc(p.code) + '</span>' +
@@ -259,6 +268,11 @@
           '<span class="hr" aria-hidden="true"></span>' +
           '<em>' + SF.esc(p.lead) + '</em>' +
         '</div>' +
+
+        '<a class="info__brand" href="shop.html?brand=' + SF.esc(p.brand) + '" data-rise style="--d:.09s">' +
+          '<b>' + SF.esc(BR.name) + '</b>' +
+          (BR.city ? '<span>' + SF.esc(BR.city) + '</span>' : '') +
+        '</a>' +
 
         '<h1 class="info__title" data-rise style="--d:.12s">' + SF.esc(p.name) + '</h1>' +
 

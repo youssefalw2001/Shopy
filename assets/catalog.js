@@ -1,26 +1,20 @@
 /* ============================================================================
    STEAZYFLOW — CATALOG + STORE CONFIG
    ----------------------------------------------------------------------------
-   THIS IS THE ONLY FILE YOU EDIT TO MANAGE STOCK.
+   THIS IS THE ONLY FILE YOU EDIT TO MANAGE STOCK, BRANDS AND PAYMENT.
 
    Every piece is 1-of-1: one garment, cut once, in ONE size. That is the whole
    product promise, so `size` is a single string, not an array.
 
-   TO TAKE REAL MONEY:
-     1. Create a Stripe account -> Product catalog -> add each piece.
-     2. For each piece create a **Payment Link** (Stripe hosts the checkout,
-        so card data never touches this site and you stay out of PCI scope).
-     3. Paste the link into `pay` below.
-     Any piece with `pay: null` runs in DEMO mode: the flow completes and
-     records the order locally but takes no money. See README.md.
+   Payment is Solana-native. See the `solana` block below and README.md.
    ========================================================================== */
 
 window.SF_CONFIG = {
-  brand:      "SteazyFlow",
-  currency:   "USD",
+  house:      "SteazyFlow",
+  currency:   "USD",           /* the display/accounting currency */
   symbol:     "$",
 
-  /* shipping */
+  /* shipping, in the display currency */
   freeShipOver: 400,
   shipFlat:     18,
   shipExpress:  42,
@@ -32,28 +26,113 @@ window.SF_CONFIG = {
   dropDay:  5,
   dropHour: 20,
 
-  /* Hero background film. Leave null and the animated CSS gradient carries the
-     hero with zero network requests. Set both keys once you have a loop:
-       heroVideo: { webm: "assets/loop.webm", mp4: "assets/loop.mp4" }        */
-  heroVideo: null,
+  contact: "studio@steazyflow.com",
 
-  /* set true once real Stripe links are in place — hides all DEMO badges */
-  live: false,
+  /* ==========================================================================
+     SOLANA — where the money goes
+     --------------------------------------------------------------------------
+     1. Put YOUR wallet address in `recipient`. Until you do, the store refuses
+        to generate a payment request at all, so it cannot take real money to
+        an address you do not control.
 
-  contact: "studio@steazyflow.com"
+     2. Pick your rails. `usdc` is the sane default for apparel: a 480 dollar
+        jacket costs 480 USDC, with no price oracle and no volatility between
+        the quote and the settlement. `sol` needs a live rate, which is fetched
+        from Jupiter with a CoinGecko fallback.
+
+     3. Replace `rpc` before you take real traffic. The public endpoint below
+        rate-limits aggressively (HTTP 429) and will make checkout feel broken
+        under any real load. Helius, QuickNode and Triton all have free tiers.
+
+     ── THE PART THAT MATTERS ────────────────────────────────────────────────
+     Payment verification runs in the BUYER'S browser, so the buyer controls it.
+     A confirmed-looking checkout is NOT proof of payment. Every order records a
+     reference pubkey and a transaction signature — verify those yourself, on
+     chain, before a garment leaves the building. README: "Before you ship".
+     ====================================================================== */
+  solana: {
+    /* 32 zero bytes — an obviously-invalid placeholder, on purpose */
+    recipient: "11111111111111111111111111111111",
+
+    cluster: "mainnet-beta",             /* or "devnet" while you test */
+    rpc:     "https://api.mainnet-beta.solana.com",
+
+    rails:       ["usdc", "sol"],        /* drop one to offer a single rail */
+    defaultRail: "usdc",
+
+    usdcMint:     "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    usdcDecimals: 6,
+    solDecimals:  9,
+
+    /* Last-resort SOL/USD price if both feeds are unreachable. Leave null and
+       the store refuses to quote in SOL rather than guessing at a price. */
+    solUsdFallback: null,
+    rateTtlMs: 60000,
+
+    pollMs:    2500,                     /* how often to check the chain */
+    timeoutMs: 900000                    /* 15 min, matches the hold window */
+  },
+
+  /* Optional card rail. Leave checkoutEndpoint null and the card option is
+     hidden entirely — this is a Solana store first. */
+  card: {
+    checkoutEndpoint: null
+  }
 };
+
+/* ============================================================================
+   BRANDS
+   ----------------------------------------------------------------------------
+   ⚠ ONLY LIST BRANDS YOU ARE ACTUALLY AUTHORISED TO SELL.
+
+   Putting a label you do not stock or represent on a storefront misrepresents
+   your inventory, and it directly contradicts the IP statement on legal.html.
+   The names below are original placeholders — replace them with real ateliers
+   you have a stocking agreement with, or with your own labels.
+   ========================================================================== */
+window.SF_BRANDS = [
+  {
+    id:   "steazyflow",
+    name: "SteazyFlow",
+    city: "London",
+    house: true,
+    blurb: "The house label. Cut in single runs above the studio in Hackney, " +
+           "numbered by the cutter who made it."
+  },
+  {
+    id:   "vantablack",
+    name: "Atelier Vantablack",
+    city: "Paris",
+    blurb: "Technical outerwear built like architecture. Bonded shells, sealed " +
+           "seams, and a refusal to make the same garment twice."
+  },
+  {
+    id:   "kohaku",
+    name: "Kōhaku",
+    city: "Osaka",
+    blurb: "Half-bias tailoring and hand-poured pigment. Every piece leaves " +
+           "the bench with a flaw the next one will not repeat."
+  },
+  {
+    id:   "nonesuch",
+    name: "None Such",
+    city: "New York",
+    blurb: "Waxed, frayed and deliberately unfinished. Designed to keep " +
+           "changing for as long as you wear it."
+  }
+];
 
 window.SF_CATALOG = [
   {
     id:    "voidwash-hoodie",
     code:  "SF—001",
+    brand: "steazyflow",
     name:  "Voidwash Hoodie",
     cat:   "hoodies",
     cut:   "hoodie",
     price: 480,
     size:  "L",
     sold:  false,
-    pay:   null,
     g1:    "#2E2E3A",
     g2:    "rgba(124,92,255,.55)",
     lead:  "Drop 001 — Live",
@@ -69,14 +148,14 @@ window.SF_CATALOG = [
   },
   {
     id:    "chrome-shell-jacket",
-    code:  "SF—002",
+    code:  "AV—002",
+    brand: "vantablack",
     name:  "Chrome Shell Jacket",
     cat:   "jackets",
     cut:   "jacket",
     price: 920,
     size:  "M",
     sold:  false,
-    pay:   null,
     g1:    "#26262F",
     g2:    "rgba(185,166,255,.5)",
     lead:  "Drop 001",
@@ -93,13 +172,13 @@ window.SF_CATALOG = [
   {
     id:    "raveline-short",
     code:  "SF—003",
+    brand: "steazyflow",
     name:  "Raveline Short",
     cat:   "shorts",
     cut:   "short",
     price: 310,
     size:  "S",
     sold:  false,
-    pay:   null,
     g1:    "#2A2A31",
     g2:    "rgba(90,70,220,.5)",
     lead:  "Drop 001",
@@ -115,14 +194,14 @@ window.SF_CATALOG = [
   },
   {
     id:    "nightflow-shirt",
-    code:  "SF—004",
+    code:  "KH—004",
+    brand: "kohaku",
     name:  "Nightflow Shirt",
     cat:   "shirts",
     cut:   "shirt",
     price: 395,
     size:  "L",
     sold:  false,
-    pay:   null,
     g1:    "#31313B",
     g2:    "rgba(124,92,255,.42)",
     lead:  "Drop 001",
@@ -139,13 +218,13 @@ window.SF_CATALOG = [
   {
     id:    "slipstream-hoodie",
     code:  "SF—005",
+    brand: "steazyflow",
     name:  "Slipstream Hoodie",
     cat:   "hoodies",
     cut:   "hoodie",
     price: 520,
     size:  "XL",
     sold:  false,
-    pay:   null,
     g1:    "#232329",
     g2:    "rgba(160,140,255,.46)",
     lead:  "Drop 001",
@@ -161,14 +240,14 @@ window.SF_CATALOG = [
   },
   {
     id:    "mercury-track-jacket",
-    code:  "SF—006",
+    code:  "KH—006",
+    brand: "kohaku",
     name:  "Mercury Track Jacket",
     cat:   "jackets",
     cut:   "jacket",
     price: 740,
     size:  "L",
     sold:  false,
-    pay:   null,
     g1:    "#2B2B36",
     g2:    "rgba(185,166,255,.44)",
     lead:  "Drop 001",
@@ -184,14 +263,14 @@ window.SF_CATALOG = [
   },
   {
     id:    "static-cargo-short",
-    code:  "SF—007",
+    code:  "NS—007",
+    brand: "nonesuch",
     name:  "Static Cargo Short",
     cat:   "shorts",
     cut:   "short",
     price: 340,
     size:  "M",
     sold:  false,
-    pay:   null,
     g1:    "#28282F",
     g2:    "rgba(110,90,240,.48)",
     lead:  "Drop 001",
@@ -207,14 +286,14 @@ window.SF_CATALOG = [
   },
   {
     id:    "obsidian-overshirt",
-    code:  "SF—008",
+    code:  "AV—008",
+    brand: "vantablack",
     name:  "Obsidian Overshirt",
     cat:   "shirts",
     cut:   "shirt",
     price: 460,
     size:  "M",
     sold:  false,
-    pay:   null,
     g1:    "#242429",
     g2:    "rgba(140,120,255,.4)",
     lead:  "Drop 001",
@@ -230,14 +309,14 @@ window.SF_CATALOG = [
   },
   {
     id:    "ghostline-hoodie",
-    code:  "SF—009",
+    code:  "NS—009",
+    brand: "nonesuch",
     name:  "Ghostline Hoodie",
     cat:   "hoodies",
     cut:   "hoodie",
     price: 500,
     size:  "M",
     sold:  true,
-    pay:   null,
     g1:    "#1F1F25",
     g2:    "rgba(120,100,230,.36)",
     lead:  "Archive",
@@ -253,14 +332,14 @@ window.SF_CATALOG = [
   },
   {
     id:    "fracture-shell",
-    code:  "SF—010",
+    code:  "AV—010",
+    brand: "vantablack",
     name:  "Fracture Shell",
     cat:   "jackets",
     cut:   "jacket",
     price: 1180,
     size:  "S",
     sold:  true,
-    pay:   null,
     g1:    "#25252E",
     g2:    "rgba(100,80,230,.34)",
     lead:  "Archive",
@@ -276,14 +355,14 @@ window.SF_CATALOG = [
   },
   {
     id:    "flux-short",
-    code:  "SF—011",
+    code:  "NS—011",
+    brand: "nonesuch",
     name:  "Flux Short",
     cat:   "shorts",
     cut:   "short",
     price: 280,
     size:  "L",
     sold:  false,
-    pay:   null,
     g1:    "#2C2C34",
     g2:    "rgba(150,130,255,.44)",
     lead:  "Drop 001",
@@ -299,14 +378,14 @@ window.SF_CATALOG = [
   },
   {
     id:    "signal-shirt",
-    code:  "SF—012",
+    code:  "KH—012",
+    brand: "kohaku",
     name:  "Signal Shirt",
     cat:   "shirts",
     cut:   "shirt",
     price: 420,
     size:  "XL",
     sold:  false,
-    pay:   null,
     g1:    "#2F2F38",
     g2:    "rgba(170,150,255,.46)",
     lead:  "Drop 001",
@@ -324,8 +403,8 @@ window.SF_CATALOG = [
 
 /* --- category metadata (used by the landing page split panels) ----------- */
 window.SF_CATS = [
-  { id:"hoodies", name:"Hoodies",  cut:"hoodie", cg:"rgba(124,92,255,.42)" },
-  { id:"jackets", name:"Jackets",  cut:"jacket", cg:"rgba(185,166,255,.34)" },
-  { id:"shorts",  name:"Shorts",   cut:"short",  cg:"rgba(90,70,220,.42)" },
-  { id:"shirts",  name:"Shirts",   cut:"shirt",  cg:"rgba(150,130,255,.36)" }
+  { id: "hoodies", name: "Hoodies", cut: "hoodie", cg: "rgba(124,92,255,.42)" },
+  { id: "jackets", name: "Jackets", cut: "jacket", cg: "rgba(185,166,255,.34)" },
+  { id: "shorts",  name: "Shorts",  cut: "short",  cg: "rgba(90,70,220,.42)" },
+  { id: "shirts",  name: "Shirts",  cut: "shirt",  cg: "rgba(150,130,255,.36)" }
 ];

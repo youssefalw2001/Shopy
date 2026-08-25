@@ -1,20 +1,26 @@
 # STEAZYFLOW
 
-A 1-of-1 streetwear storefront. Static, dependency-free, deployable anywhere that serves files.
+A 1-of-1 streetwear storefront that takes payment on Solana. Static, dependency-free,
+deployable anywhere that serves files.
 
 ```
-index.html      Landing page — hero, categories, featured gallery, codex, newsletter
-shop.html       The gallery — filterable, deep-linkable (?cat=hoodies)
-product.html    The exhibit — data-driven (?id=voidwash-hoodie), drag-to-rotate turntable
-legal.html      Shipping, returns, sizing, care, authenticity, IP, terms, privacy
+index.html        Landing — hero, drop rail, categories, houses, gallery, codex
+shop.html         The gallery — filter by category and by house, deep-linkable
+product.html      The exhibit — ?id=…, drag-to-rotate turntable
+legal.html        Shipping, returns, sizing, care, authenticity, IP, crypto terms, privacy
+verify-order.js   ← run this before you ship anything
 assets/
-  catalog.js    ← THE ONLY FILE YOU EDIT TO MANAGE STOCK
-  steazy.css    Design system
-  steazy.js     Shared interactions (glow, parallax, scrub, variable type, reveals)
-  store.js      Bag, scarcity locks, reservation timer, checkout modal, payment routing
+  catalog.js      ← THE ONLY FILE YOU EDIT: stock, brands, wallet, rails
+  steazy.css      Design system
+  steazy.js       Shared interactions
+  store.js        Bag, scarcity, reservation timer, checkout
+  solana.js       Solana Pay: URL building, chain watching, payment validation
+  qr.js           QR encoder (so no QR library and no third-party QR image API)
 ```
 
-No build step. No framework. One external request (the Inter Tight variable font).
+No build step. No framework. **No `@solana/web3.js`** — the wallet builds and signs the
+transaction, so all this needs is base58 and JSON-RPC. One external request in the whole
+site: the Inter Tight variable font.
 
 ---
 
@@ -23,154 +29,195 @@ No build step. No framework. One external request (the Inter Tight variable font
 ```bash
 cd steazyflow
 python3 -m http.server 8000
-# open http://localhost:8000
+# http://localhost:8000
 ```
 
-Open it over `http://`, not `file://` — `product.html` reads its `?id=` query string and
-some browsers restrict that on the file protocol.
+Use `http://`, not `file://` — `product.html` reads its `?id=` query string.
+
+---
+
+## Taking payment
+
+### 1. Point it at your wallet
+
+In `assets/catalog.js`:
+
+```js
+solana: {
+  recipient: "YourSolanaAddressHere",   // ← the only required change
+  cluster:   "mainnet-beta",
+  rpc:       "https://api.mainnet-beta.solana.com",
+  rails:       ["usdc", "sol"],
+  defaultRail: "usdc"
+}
+```
+
+Until you change `recipient`, the store **refuses to generate a payment request at all**.
+It still walks the whole checkout so you can test it, the button reads
+*"Record order (no payment)"*, and the confirmation says plainly that no payment was taken.
+It cannot silently take real money to an address you don't control.
+
+### 2. Choose your rails
+
+| | USDC | SOL |
+|---|---|---|
+| Price mapping | 1:1 with the listed price | live rate, locked at quote time |
+| Needs a price oracle | no | yes (Jupiter, CoinGecko fallback) |
+| Refund maths | trivial | token amount ≠ dollar value later |
+
+**USDC is the default and it is the right default for apparel.** A $480 jacket costs 480
+USDC. With SOL, you refund the *token amount* someone sent, so if SOL moves 20% between
+purchase and return, somebody loses 20%. That is a real support burden, not a theoretical
+one. Offer SOL because people want it, but expect USDC to carry the volume.
+
+### 3. Replace the RPC endpoint
+
+Do this before you take any real traffic. `api.mainnet-beta.solana.com` returns HTTP 429
+under even light load — I hit it repeatedly just testing this build. When it throttles, the
+checkout keeps polling and simply looks slow to the buyer. Helius, QuickNode and Triton all
+have free tiers that fix it.
+
+### 4. Test on devnet first
+
+```js
+cluster: "devnet",
+rpc:     "https://api.devnet.solana.com",
+rails:   ["sol"]        // devnet USDC is a different mint
+```
+
+Fund a wallet from a devnet faucet and run a real end-to-end purchase for a few cents.
+
+---
+
+## Before you ship — read this
+
+**The checkout screen is not evidence of payment.**
+
+Verification runs in the buyer's browser, which the buyer controls. Someone technical can
+make the UI say "confirmed" without paying you. What they cannot forge is the chain.
+
+So every order records a **reference** (a single-use pubkey) and a **transaction
+signature**. Verify them yourself:
+
+```bash
+node verify-order.js \
+  --ref    9d7kZpg3CM7bE1AKgcwpc4c4ZhPvyHhBnpCvLRxCPeDB \
+  --to     YourWalletAddress \
+  --amount 480 \
+  --mint   EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v   # omit for SOL
+```
+
+```
+VERIFIED  payment confirmed on chain — safe to ship      → exit 0
+REJECTED  underpaid — do NOT ship                        → exit 1
+```
+
+It exits non-zero on failure, so you can gate a fulfilment script on it. It uses the same
+validation code as the storefront, just run somewhere the buyer can't reach.
+
+The values for an order are in the browser under:
+
+```js
+JSON.parse(localStorage.getItem('sf_orders')).at(-1).payment
+```
+
+Which points at the other thing you must fix ↓
+
+---
+
+## Still open before this is a real shop
+
+Three of these are architectural, not cosmetic. I have not solved them, and no amount of
+front-end work can.
+
+1. **Orders live in the buyer's browser.** `localStorage` is not an order system. If they
+   clear their browser, your record is gone. You need a datastore — even a Google Sheet via
+   a webhook beats this.
+
+2. **Two people can buy the same 1-of-1.** The sold-out lock is per-browser. Nothing stops
+   two people paying for the same garment within the same minute, and because blockchain
+   payments are irreversible, you will be refunding somebody manually. This is the most
+   likely thing to actually bite you. Fixing it needs server-side stock with a real lock.
+
+3. **Prices are client-side.** Anyone can edit `catalog.js` in their own browser and
+   generate a payment request for $1. `verify-order.js` catches it — *if you run it every
+   time* — because you pass the expected amount yourself. Do not skip that step.
+
+4. **Legal review.** `legal.html` is written to match how the store behaves, and it covers
+   the crypto-specific ground (irreversibility, no chargebacks, refund-in-kind, on-chain
+   data being permanent and public). It is not legal advice. Accepting crypto raises
+   money-transmission, VASP-registration and AML questions that vary a lot by
+   jurisdiction — get advice for where you actually trade.
 
 ---
 
 ## Managing stock
 
-Everything lives in `assets/catalog.js`. To add a piece, copy an object and change the fields:
+Everything is in `assets/catalog.js`.
 
 | field | meaning |
 |---|---|
-| `id` | URL slug — becomes `product.html?id=<id>` |
-| `code` | Display code, stamped on the garment (`SF—013`) |
+| `id` | URL slug → `product.html?id=<id>` |
+| `code` | Display code, stamped on the garment |
+| `brand` | Must match an `id` in `SF_BRANDS` |
 | `cat` | `hoodies` \| `jackets` \| `shorts` \| `shirts` |
 | `cut` | Silhouette shape: `hoodie` \| `jacket` \| `short` \| `shirt` |
-| `price` | Number, no symbol |
+| `price` | Number in USD, no symbol |
 | `size` | **One** size — the whole product promise |
-| `sold` | `true` retires it from the floor permanently |
-| `pay` | Stripe Payment Link URL, or `null` for demo mode |
+| `sold` | `true` retires it permanently |
 | `g1`, `g2` | The two gradient tones for this piece's forged imagery |
-| `desc` | Supports `<em>` for emphasis |
 | `specs` | fabric / weight / origin / finish / fit / care |
 
-Store-wide settings (currency, shipping rates, reservation window, drop day) are in
-`SF_CONFIG` at the top of the same file.
+### Brands
+
+`SF_BRANDS` drives the houses strip, the shop's brand filter, and the line on each product
+page.
+
+> **Only list brands you are actually authorised to sell.** Putting a label you don't stock
+> on a storefront misrepresents your inventory and flatly contradicts the IP statement on
+> `legal.html`. The four houses shipped here are original placeholders — replace them with
+> real ateliers you have an agreement with, or with your own labels.
 
 ### Why there are no product images
 
-Garments are rendered from CSS `clip-path` silhouettes plus per-piece gradients — zero
-image requests, sharp at any resolution. When you have real photography, replace
-`.card__view--a` / `--b` backgrounds in `assets/steazy.css` with your images and keep the
-scrub-to-reveal cross-fade as-is.
+Garments are drawn with CSS `clip-path` and gradients — zero image requests, sharp at any
+resolution. When you have real photography, replace the `.card__view--a` / `--b`
+backgrounds in `assets/steazy.css`; the scrub-to-reveal cross-fade keeps working.
 
 ### The background video
 
-Off by default — the animated CSS gradient carries the hero and the page makes **zero**
-video requests. To enable it, drop an 8-second graded loop under 2.5 MB into `assets/`
-and point `SF_CONFIG` at it:
+Off by default; the animated gradient carries the hero and the page makes zero video
+requests. To enable:
 
 ```js
 heroVideo: { webm: "assets/loop.webm", mp4: "assets/loop.mp4" }
 ```
 
-Sources are injected at runtime, so an unconfigured site never logs a 404. If the file
-fails to load anyway, the site detects it and falls back to the gradient.
-
----
-
-## Taking real money
-
-Card details never touch this site in any configuration. Pick one of two routes.
-
-### Route A — Stripe Payment Links (zero backend, single-piece orders)
-
-Best fit for a 1-of-1 label where most orders are one garment.
-
-1. Stripe Dashboard → **Product catalogue** → add each piece (name, code, price, one unit).
-2. For each, create a **Payment Link**.
-3. Paste it into that piece's `pay` field in `catalog.js`.
-4. Set `live: true` in `SF_CONFIG` to remove the demo badges.
-
-Checkout collects the customer's details, then hands off to Stripe's hosted page with the
-email pre-filled. Set the Payment Link to collect the shipping address and to limit
-quantity to 1.
-
-**Limitation:** a Payment Link covers one product, so multi-piece bags need Route B. The
-checkout tells the customer this rather than failing silently.
-
-### Route B — Stripe Checkout Session (multi-piece, needs one small function)
-
-Deploy a serverless function that creates a Checkout Session, then point at it:
-
-```js
-// in SF_CONFIG
-checkoutEndpoint: "https://your-project.vercel.app/api/checkout"
-```
-
-`store.js` POSTs `{ items, shipping, customer }` and redirects to the `url` you return.
-Minimal Vercel implementation:
-
-```js
-// api/checkout.js
-import Stripe from "stripe";
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-
-export default async function handler(req, res) {
-  if (req.method !== "POST") return res.status(405).end();
-  const { items, shipping, customer } = req.body;
-
-  // Re-price server-side from your own source of truth. NEVER trust prices
-  // sent by the browser.
-  const line_items = items.map(i => ({
-    price_data: {
-      currency: "usd",
-      unit_amount: lookupPriceInCents(i.id),
-      product_data: { name: `${i.name} — ${i.code} (1 of 1)` }
-    },
-    quantity: 1
-  }));
-
-  const session = await stripe.checkout.sessions.create({
-    mode: "payment",
-    line_items,
-    customer_email: customer.email,
-    shipping_address_collection: { allowed_countries: ["GB", "US", "JP", "DE", "FR"] },
-    success_url: "https://yourdomain.com/shop.html?paid=1",
-    cancel_url: "https://yourdomain.com/shop.html"
-  });
-
-  res.json({ url: session.url });
-}
-```
-
-Set `STRIPE_SECRET_KEY` as an environment variable. It must never appear in client code.
-
-### Before you take a real payment
-
-- [ ] Re-price server-side (Route B) — prices in `catalog.js` are client-visible and editable
-- [ ] Mark pieces `sold: true` in `catalog.js` after each sale, or move stock to a real
-      datastore — the current sold-out lock is per-browser `localStorage`, which is enough
-      to stop one person double-buying but **cannot stop two people buying the same piece**
-- [ ] Add a Stripe webhook on `checkout.session.completed` to retire pieces automatically
-- [ ] Have a solicitor review `legal.html` and insert your company details and tax number
-- [ ] Confirm your statutory cooling-off obligations for your jurisdiction
-
 ---
 
 ## Deploying
 
-Any static host works. Push the folder and point the host at it.
+Any static host. Push the folder and point the host at it.
 
 - **GitHub Pages** — Settings → Pages → deploy from branch → `/` root
-- **Netlify / Vercel** — drag the folder in, or connect the repo; no build command
-- **Cloudflare Pages** — connect the repo, leave build settings empty
+- **Netlify / Vercel / Cloudflare Pages** — connect the repo, no build command
 
 ---
 
-## Accessibility and performance
+## How this was verified
 
-- Full `prefers-reduced-motion` path: cursor glow, grain, turntable idle spin and all
-  transitions are disabled
-- Turntable is keyboard operable (arrow keys) and the plinth is focusable with a label
-- Modal and drawer close on `Escape`, scrim click, and trap page scroll while open
-- One shared `requestAnimationFrame` loop for all pointer motion; scroll handlers are
-  rAF-throttled and skip off-screen elements
-- All listeners `{ passive: true }` where they don't call `preventDefault`
-- Transform/opacity-only animation; the turntable idle spin pauses via `IntersectionObserver`
-  when scrolled out of view
+Not "it loaded without errors":
+
+- **QR encoder** — round-trip decoded with OpenCV across versions 1–15, every mask pattern,
+  real Solana Pay URLs and Unicode. A self-check validates the spec tables arithmetically;
+  it caught two bugs that produced plausible-looking symbols no scanner could read.
+- **base58** — checked against the System Program id, the USDC mint, wrapped SOL, and the
+  Token and Memo program ids; 2000 generated references confirmed unique and 32 bytes.
+- **Payment validation** — run against **real mainnet transactions**: correct amount passes;
+  10× demand, wrong recipient, unrelated reference, failed transaction and unknown signature
+  all reject with distinct reasons.
+- **Checkout** — driven in a real browser end to end, including the QR being screenshotted
+  and decoded back to the exact deeplink, plus underpaid / wrong-recipient / failed-tx paths
+  confirming they never reach the confirmation screen and never retire a garment.
+- **Accessibility** — full `prefers-reduced-motion` path, keyboard-operable turntable,
+  `Escape` closes modals, focus-visible outlines throughout.
